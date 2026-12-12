@@ -18,7 +18,12 @@ electronics. It uses vanilla JavaScript with Vite and Supabase Auth/Postgres.
    `http://localhost:5173`).
 
 Do not open `index.html` directly; Vite is required to load the private local
-environment file and bundle the Supabase client.
+environment file and bundle the Supabase client. On Windows, `Start Substrate.bat`
+installs dependencies if needed, starts Vite, and opens the working site.
+
+Without Supabase credentials, the app runs in local demo mode: lessons,
+dashboard, XP, streaks, and progress work in this browser and are saved on this
+device. Add the Supabase settings below to enable sign-in and synced progress.
 
 ## Supabase setup
 

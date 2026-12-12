@@ -196,6 +196,12 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       profileAvatar.textContent = initials;
       profileAvatar.classList.add("has-initial");
       authActions.innerHTML = '<button class="nav-logout" type="button" data-auth-action="logout">Log out</button>';
+    } else if (!supabase) {
+      profileAvatar.href = "#/dashboard";
+      profileAvatar.setAttribute("aria-label", "Open your local demo dashboard");
+      profileAvatar.textContent = "D";
+      profileAvatar.classList.add("has-initial");
+      authActions.innerHTML = '<span class="demo-mode-label">Local demo</span><a class="login-link" href="#/login">Log in</a><a class="nav-cta" href="#/signup">Sign up</a>';
     } else {
       profileAvatar.href = "#/login";
       profileAvatar.setAttribute("aria-label", "Log in or create an account");
@@ -335,6 +341,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   async function initializeAuth() {
     if (!supabase) {
       authReady = true;
+      showNotice("Local demo mode: lessons and progress are saved on this device. Configure Supabase to enable accounts and synced progress.");
       updateAuthNav();
       render();
       return;
@@ -684,6 +691,9 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     const index = path.lessons.findIndex((item) => item.id === node.id);
     const completed = progress.completedLessons.includes(lessonKey(path, node));
     const nextNode = path.lessons[index + 1];
+    const exercise = node.exercise && typeof node.exercise.prompt === "string"
+      ? node.exercise
+      : null;
     return `
       <section class="lesson-page">
         <div class="lesson-topbar">
@@ -693,13 +703,14 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         </div>
         <div class="lesson-panes">
           <section class="lesson-workspace" aria-labelledby="workspace-title">
-            <div class="pane-heading"><h2 id="workspace-title">Practice workspace</h2><span class="workspace-label">CODE</span></div>
-            <label class="sr-only" for="lesson-editor">Code editor</label>
-            <textarea id="lesson-editor" class="code-editor" spellcheck="false" placeholder="Your lesson-specific code starter will appear here.">${escapeHtml(editorText)}</textarea>
-            <div class="workspace-actions"><button class="button button-secondary" type="button" disabled>Run</button><button class="button button-primary" type="button" disabled>Check answer</button></div>
-            <p class="workspace-note">The editor and exercises will be configured with your course materials.</p>
-            ${node.status === "available" ? '<button class="button button-secondary" type="button" data-action="complete-lesson">Mark lesson complete</button>' : ""}
-            <div class="lesson-hint"><strong>Need a hint?</strong><span>Lesson hints will be added with the course content.</span></div>
+            <div class="pane-heading"><h2 id="workspace-title">Practice workspace</h2><span class="workspace-label">ANSWER</span></div>
+            ${exercise ? `<p class="exercise-prompt">${escapeHtml(exercise.prompt)}</p>
+              <label class="sr-only" for="lesson-editor">Your answer</label>
+              <textarea id="lesson-editor" class="code-editor answer-editor" spellcheck="false" placeholder="Type your answer here.">${escapeHtml(editorText)}</textarea>
+              <div class="workspace-output" id="workspace-output" role="status" aria-live="polite">Run your answer to check it, then submit a correct answer to complete the lesson.</div>
+              <div class="workspace-actions"><button class="button button-secondary" type="button" data-action="run-answer">Run</button><button class="button button-primary" type="button" data-action="check-answer">Check answer</button></div>
+              <div class="lesson-hint"><strong>Need a hint?</strong><button class="lesson-hint-button" type="button" data-action="show-hint" aria-expanded="false">Show hint</button><span class="lesson-hint-text" id="lesson-hint-text" hidden>${escapeHtml(exercise.hint || "Review the reading and try again.")}</span></div>`
+              : '<p class="workspace-note">The practice activity for this lesson is being prepared.</p>'}
           </section>
           <section class="lesson-instructions" aria-labelledby="lesson-title">
             <p class="eyebrow">Day ${Number.isFinite(node.day) ? node.day : "TBD"} · ${escapeHtml(node.type || "Lesson")} · ${Number.isFinite(node.minutes) ? node.minutes : "Time to be announced"} min · ${Number.isFinite(node.xp) ? node.xp : xpPerLesson} XP</p>
@@ -724,7 +735,25 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   async function completeNode(course, node) {
     const key = lessonKey(course, node);
     if (progress.completedLessons.includes(key)) return false;
-    if (!supabase || !authUser) return false;
+    if (!supabase) {
+      const today = localDateString(new Date());
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const lastStudyDate = progress.lastStudyDate;
+      progress = {
+        ...progress,
+        xp: progress.xp + (Number.isFinite(node.xp) ? node.xp : xpPerLesson),
+        streak: lastStudyDate === today
+          ? progress.streak
+          : lastStudyDate === localDateString(yesterday) ? progress.streak + 1 : 1,
+        lastStudyDate: today,
+        studyDays: [...new Set([...progress.studyDays, today])],
+        completedLessons: [...progress.completedLessons, key],
+      };
+      saveProgress();
+      return true;
+    }
+    if (!authUser) return false;
     const { error } = await supabase.rpc("complete_lesson", {
       p_course_id: course.id,
       p_lesson_id: node.id,
@@ -735,6 +764,53 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     }
     await loadAccountData(authUser);
     return true;
+  }
+
+  function answerMatches(exercise, answer) {
+    if (!exercise || !Array.isArray(exercise.acceptedAnswers)) return false;
+    const normalized = answer.trim().toLowerCase().replace(/\s+/g, "");
+    return exercise.acceptedAnswers.some((accepted) => (
+      typeof accepted === "string" && accepted.toLowerCase().replace(/\s+/g, "") === normalized
+    ));
+  }
+
+  async function checkLessonAnswer() {
+    const route = routeInfo();
+    const course = courseById(route.pathId);
+    const node = course?.lessons?.find((lesson) => lesson?.id === route.nodeId);
+    const answerField = root.querySelector("#lesson-editor");
+    const output = root.querySelector("#workspace-output");
+    if (!course || !node?.exercise || !answerField || !output) return;
+    if (!answerMatches(node.exercise, answerField.value)) {
+      output.textContent = answerField.value.trim()
+        ? "Not quite yet. Check the reading or use the hint, then try again."
+        : "Enter an answer before checking it.";
+      output.classList.add("is-incorrect");
+      output.classList.remove("is-correct");
+      return;
+    }
+
+    output.textContent = "Correct. Saving your lesson progress…";
+    output.classList.add("is-correct");
+    output.classList.remove("is-incorrect");
+    const saved = await completeNode(course, node);
+    if (saved || progress.completedLessons.includes(lessonKey(course, node))) {
+      render();
+      return;
+    }
+    output.textContent = "Your answer is correct, but lesson progress could not be saved. Please try again.";
+    output.classList.remove("is-correct");
+    output.classList.add("is-incorrect");
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(progress));
+      return true;
+    } catch (error) {
+      showNotice(`Your progress changed for this visit but could not be saved in this browser: ${error instanceof Error ? error.message : "storage is unavailable"}.`, true);
+      return false;
+    }
   }
 
   function renderDashboard() {
@@ -794,8 +870,9 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   }
 
   function render() {
+    root.dataset.appReady = "true";
     const route = routeInfo();
-    const protectedRoute = route.page === "dashboard" || route.page === "lesson";
+    const protectedRoute = Boolean(supabase) && (route.page === "dashboard" || route.page === "lesson");
     updateAuthNav();
     if (protectedRoute && !authReady) {
       root.innerHTML = '<section class="page-width page-section auth-loading" role="status">Restoring your account…</section>';
@@ -868,21 +945,44 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       return;
     }
 
-    if (action === "complete-lesson") {
-      const route = routeInfo();
-      const path = courseById(route.pathId);
-      const node = path && Array.isArray(path.lessons)
-        ? path.lessons.find((item) => item?.id === route.nodeId)
-        : null;
-      if (node?.status === "available") {
-        button.disabled = true;
-        void completeNode(path, node)
-          .then(() => render())
-          .catch((error) => {
-            showNotice(`Lesson progress could not be saved: ${authErrorMessage(error)}`, true);
-            render();
-          });
+    if (action === "run-answer") {
+      const field = root.querySelector("#lesson-editor");
+      const output = root.querySelector("#workspace-output");
+      if (field && output) {
+        const route = routeInfo();
+        const exercise = courseById(route.pathId)?.lessons?.find((lesson) => lesson?.id === route.nodeId)?.exercise;
+        const hasAnswer = Boolean(field.value.trim());
+        const isCorrect = hasAnswer && answerMatches(exercise, field.value);
+        output.textContent = hasAnswer
+          ? isCorrect
+            ? "Output: correct. Select Check answer to complete the lesson."
+            : "Output: not quite. Review the reading or use the hint, then try again."
+          : "Output: enter an answer first.";
+        output.classList.toggle("is-correct", isCorrect);
+        output.classList.toggle("is-incorrect", !isCorrect);
       }
+      return;
+    }
+
+    if (action === "check-answer") {
+      button.disabled = true;
+      void checkLessonAnswer().catch((error) => {
+        showNotice(`Lesson progress could not be saved: ${authErrorMessage(error)}`, true);
+      }).finally(() => {
+        const checkButton = root.querySelector('[data-action="check-answer"]');
+        if (checkButton) checkButton.disabled = false;
+      });
+      return;
+    }
+
+    if (action === "show-hint") {
+      const hint = root.querySelector("#lesson-hint-text");
+      if (hint) {
+        hint.hidden = !hint.hidden;
+        button.textContent = hint.hidden ? "Show hint" : "Hide hint";
+        button.setAttribute("aria-expanded", String(!hint.hidden));
+      }
+      return;
     }
   });
 

@@ -42,7 +42,15 @@
       </nav>
     </header>
     <p class="storage-notice" id="storage-notice" role="status" hidden></p>
-    <main id="app" tabindex="-1"></main>
+    <main id="app" tabindex="-1">
+      <section class="page-width page-section file-launch-notice" id="file-launch-notice" role="status" hidden>
+        <p class="eyebrow">One setup step</p>
+        <h1>Start Substrate with its launcher.</h1>
+        <p>This app needs its local web server to load lessons and navigation. Opening <code>index.html</code> directly will not run the app.</p>
+        <p>Open the <strong>Start Substrate.bat</strong> file in this folder, then use the browser tab it opens.</p>
+      </section>
+      <noscript><section class="page-width page-section"><h1>JavaScript is required</h1><p>Enable JavaScript to use Substrate lessons and course navigation.</p></section></noscript>
+    </main>
     <footer class="site-footer page-width">
       <a class="wordmark" href="#/">substrate</a>
       <p>Computer science and electronics courses.</p>
@@ -51,5 +59,16 @@
       </nav>
       <span class="copyright">Course content in progress.</span>
     </footer>
+    <script>
+      const appRoot = document.querySelector("#app");
+      const launchNotice = document.querySelector("#file-launch-notice");
+      const showLaunchNotice = () => {
+        if (window.location.protocol === "file:" || !appRoot.dataset.appReady) {
+          launchNotice.hidden = false;
+        }
+      };
+      if (window.location.protocol === "file:") showLaunchNotice();
+      else window.setTimeout(showLaunchNotice, 2000);
+    </script>
   </body>
 </html>
