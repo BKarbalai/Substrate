@@ -3,73 +3,53 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111214">
-    <meta name="description" content="Learn digital logic from Boolean algebra to a working CPU, one clear lesson at a time.">
-    <title>Substrate — Learn digital logic by building a CPU</title>
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Learn computer science and electronics by building real things with Substrate.">
+    <title>Substrate — Learn by building real things</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
+    <script type="module" src="./app.js"></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="wordmark" href="#top" aria-label="Substrate home"><span class="mark" aria-hidden="true">S</span>substrate</a>
-      <span class="header-note">A free digital logic course</span>
+      <a class="wordmark" href="#/" aria-label="Substrate home">substrate</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <details class="nav-dropdown">
+          <summary>Learn</summary>
+          <div class="nav-menu"><a href="#/catalog">Course catalog</a><a href="#/">Learning journeys</a></div>
+        </details>
+        <details class="nav-dropdown">
+          <summary>Practice</summary>
+          <div class="nav-menu"><a href="#/paths/digital-logic">Digital Logic path</a><a href="#/dashboard">Your progress</a></div>
+        </details>
+        <details class="nav-dropdown">
+          <summary>Build</summary>
+          <div class="nav-menu"><a href="#/paths/digital-logic">Circuit project path</a><a href="#/catalog">Explore courses</a></div>
+        </details>
+        <details class="nav-dropdown">
+          <summary>Community</summary>
+          <div class="nav-menu"><span class="nav-menu-note">Community spaces are coming soon.</span></div>
+        </details>
+        <a class="search-link" href="#/catalog" aria-label="Search courses">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        </a>
+        <a class="profile-avatar" id="profile-avatar" href="#/login" aria-label="Log in or create an account">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.4-3.5 2.8-5.3 6.5-5.3s6.1 1.8 6.5 5.3"></path></svg>
+        </a>
+        <span class="auth-actions" id="auth-actions"></span>
+      </nav>
     </header>
-
-    <main id="top">
-      <section class="hero page-width" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-line"></span>Digital Logic <span class="slash">/</span> From first principles</p>
-          <h1 id="hero-title">Learn digital logic by building a CPU from NAND gates.</h1>
-          <p class="hero-subtext">A free, step-by-step course that takes you from Boolean algebra to a working CPU.</p>
-          <a class="primary-link" href="#lesson-1">Start Lesson 1 <span aria-hidden="true">→</span></a>
-          <p class="hero-footnote"><span class="status-dot" aria-hidden="true"></span>No experience needed. Just curiosity.</p>
-        </div>
-
-        <section class="logic-panel" aria-labelledby="logic-title">
-          <div class="panel-topline">
-            <div><p class="panel-kicker">Try it yourself</p><h2 id="logic-title">A few bits of logic</h2></div>
-            <span class="panel-index">FIG. 01</span>
-          </div>
-          <div class="input-controls" aria-label="Logic inputs">
-            <button class="input-toggle" type="button" data-input="a" aria-pressed="false"><span>Input A</span><span class="bit" data-input-value="a">0</span></button>
-            <button class="input-toggle" type="button" data-input="b" aria-pressed="false"><span>Input B</span><span class="bit" data-input-value="b">0</span></button>
-          </div>
-          <div class="logic-rule" aria-hidden="true"><span></span><span></span></div>
-          <div class="output-list" aria-live="polite" aria-atomic="true">
-            <div class="output-row"><span><span class="gate-symbol" aria-hidden="true">&amp;</span> A AND B</span><span class="bit" data-output="and">0</span></div>
-            <div class="output-row"><span><span class="gate-symbol small" aria-hidden="true">≥1</span> A OR B</span><span class="bit" data-output="or">0</span></div>
-            <div class="output-row"><span><span class="gate-symbol" aria-hidden="true">¬</span> NOT A</span><span class="bit" data-output="not">1</span></div>
-          </div>
-          <p class="panel-hint">Click an input to toggle its value.</p>
-        </section>
-      </section>
-
-      <section class="roadmap page-width" aria-labelledby="roadmap-title">
-        <div class="section-heading">
-          <div><p class="eyebrow"><span class="eyebrow-line"></span>The path</p><h2 id="roadmap-title">Small steps. Real understanding.</h2></div>
-          <p class="section-aside">Four chapters from the ground up.</p>
-        </div>
-        <ol class="roadmap-grid">
-          <li class="roadmap-card" id="lesson-1"><span class="step-number">01</span><div><p class="step-label">Start here</p><h3>Boolean algebra</h3><p>Learn how true and false become a language for computing.</p></div><span class="step-arrow" aria-hidden="true">↗</span></li>
-          <li class="roadmap-card"><span class="step-number">02</span><div><p class="step-label">Combine</p><h3>Logic gates</h3><p>Turn simple rules into circuits that do useful work.</p></div><span class="step-arrow" aria-hidden="true">↗</span></li>
-          <li class="roadmap-card"><span class="step-number">03</span><div><p class="step-label">Remember</p><h3>State &amp; memory</h3><p>See how circuits store information and change over time.</p></div><span class="step-arrow" aria-hidden="true">↗</span></li>
-          <li class="roadmap-card"><span class="step-number">04</span><div><p class="step-label">Put it together</p><h3>Build a CPU</h3><p>Connect the pieces into a processor you can explain.</p></div><span class="step-arrow" aria-hidden="true">↗</span></li>
-        </ol>
-      </section>
-
-      <section class="why page-width" aria-labelledby="why-title">
-        <div><p class="eyebrow"><span class="eyebrow-line"></span>Why Substrate</p><h2 id="why-title">Understand what’s underneath.</h2></div>
-        <p>Digital logic can feel abstract until you see each part work. Substrate keeps the lessons clear, connected, and grounded in circuits you build yourself—so the computer stops feeling like a black box.</p>
-      </section>
-    </main>
-
+    <p class="storage-notice" id="storage-notice" role="status" hidden></p>
+    <main id="app" tabindex="-1"></main>
     <footer class="site-footer page-width">
-      <a class="wordmark footer-wordmark" href="#top"><span class="mark" aria-hidden="true">S</span>substrate</a>
-      <p>Built for the curious. Free for everyone.</p>
-      <a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      <a class="wordmark" href="#/">substrate</a>
+      <p>Computer science and electronics courses.</p>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#/">Home</a><a href="#/paths/digital-logic">Paths</a><a href="#/pricing">Pricing</a>
+      </nav>
+      <span class="copyright">Course content in progress.</span>
     </footer>
   </body>
 </html>
