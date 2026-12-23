@@ -24,23 +24,37 @@ create table if not exists public.course_lessons (
   primary key (course_id, lesson_id)
 );
 
+-- Remove the previous prototype lesson IDs so the catalog matches the
+-- Complete Course Material (v1.0) lesson IDs in digital-logic.js.
+delete from public.course_lessons
+where course_id = 'digital-logic'
+  and lesson_id in (
+    'bits-and-basic-gates', 'other-logic-gates', 'truth-tables-and-circuits',
+    'de-morgan-complements-duality', 'simplification-redundancy',
+    'forms-checkpoint-1', 'two-three-variable-kmaps', 'dont-cares-and-pos-kmaps',
+    'word-problems', 'checkpoint-2'
+  );
+
 insert into public.course_lessons (course_id, lesson_id, lesson_order, xp, status)
 values
-  ('digital-logic', 'bits-and-basic-gates', 1, 25, 'available'),
-  ('digital-logic', 'other-logic-gates', 2, 25, 'available'),
-  ('digital-logic', 'truth-tables-and-circuits', 3, 25, 'available'),
-  ('digital-logic', 'basic-laws', 4, 25, 'coming soon'),
-  ('digital-logic', 'de-morgan-complements-duality', 5, 25, 'coming soon'),
-  ('digital-logic', 'simplification-redundancy', 6, 25, 'coming soon'),
-  ('digital-logic', 'minterms-and-sop', 7, 25, 'coming soon'),
-  ('digital-logic', 'maxterms-and-pos', 8, 25, 'coming soon'),
-  ('digital-logic', 'forms-checkpoint-1', 9, 25, 'coming soon'),
-  ('digital-logic', 'two-three-variable-kmaps', 10, 25, 'coming soon'),
-  ('digital-logic', 'four-variable-kmaps', 11, 25, 'coming soon'),
-  ('digital-logic', 'dont-cares-and-pos-kmaps', 12, 25, 'coming soon'),
-  ('digital-logic', 'word-problems', 13, 25, 'coming soon'),
-  ('digital-logic', 'checkpoint-2', 14, 25, 'coming soon'),
-  ('digital-logic', 'majority-vote-project', 15, 25, 'coming soon')
+  ('digital-logic', 'bits-and-binary-numbers', 1, 25, 'available'),
+  ('digital-logic', 'and-or-not-gates', 2, 25, 'available'),
+  ('digital-logic', 'nand-nor-xor-xnor', 3, 25, 'available'),
+  ('digital-logic', 'truth-tables-and-reading-circuits', 4, 25, 'coming soon'),
+  ('digital-logic', 'basic-laws', 5, 25, 'coming soon'),
+  ('digital-logic', 'de-morgan-and-complements', 6, 25, 'coming soon'),
+  ('digital-logic', 'simplification', 7, 25, 'coming soon'),
+  ('digital-logic', 'minterms-and-sop', 8, 25, 'coming soon'),
+  ('digital-logic', 'maxterms-and-pos', 9, 25, 'coming soon'),
+  ('digital-logic', 'converting-between-forms', 10, 25, 'coming soon'),
+  ('digital-logic', 'three-variable-kmaps', 11, 25, 'coming soon'),
+  ('digital-logic', 'four-variable-kmaps', 12, 25, 'coming soon'),
+  ('digital-logic', 'majority-vote-project', 13, 25, 'coming soon'),
+  ('digital-logic', 'dont-cares-pos-kmaps', 14, 25, 'coming soon'),
+  ('digital-logic', 'word-problems-to-logic', 15, 25, 'coming soon'),
+  ('digital-logic', 'duality-and-counting-tricks', 16, 25, 'coming soon'),
+  ('digital-logic', 'venn-diagrams', 17, 25, 'coming soon'),
+  ('digital-logic', 'positive-negative-logic', 18, 25, 'coming soon')
 on conflict (course_id, lesson_id) do update
 set lesson_order = excluded.lesson_order, xp = excluded.xp, status = excluded.status;
 
