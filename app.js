@@ -499,7 +499,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <rect x="268" y="44" width="8" height="22" fill="#8a5a33"/><circle cx="272" cy="38" r="12" fill="#2f8f49"/>
         <rect x="176" y="74" width="10" height="16" fill="#e86a8a"/><rect x="172" y="70" width="18" height="8" fill="#f28ba8"/>
         <rect x="84" y="82" width="8" height="12" fill="#f2b84b"/><rect x="222" y="86" width="16" height="8" fill="#ffffff"/>
-        <g transform="translate(150 58)"><path d="M4 26 C-14 18 -18 2 -6 -4 C2 -8 12 -6 16 -12 C22 -20 34 -16 34 -6 L34 2 C34 8 30 10 24 10 L12 10 C8 10 6 12 6 16 L22 16 C26 16 28 18 28 22 C28 30 22 34 14 34 L4 34 Z" fill="#3776ab"/><circle cx="10" cy="6" r="3" fill="#fff"/><path d="M34 44 C52 36 56 20 44 14 C36 10 26 12 22 18 C16 26 4 22 4 32 L4 40 C4 46 8 48 14 48 L26 48 C30 48 32 46 32 42 L16 42 C12 42 10 40 10 36 C10 28 16 24 24 24 L34 24 Z" fill="#ffd43b" transform="translate(0 -8)"/><circle cx="28" cy="32" r="3" fill="#fff"/></g>`);
+        <g transform="translate(150 50)"><path d="M18 0 C30 -6 42 0 44 10 C50 8 56 14 52 20 C48 26 40 24 36 20 L22 20 C14 20 10 12 12 6 C13 2 15 0 18 0 Z" fill="#3776ab"/><circle cx="34" cy="8" r="3" fill="#fff"/><path d="M20 28 C32 22 44 28 46 38 C52 36 58 42 54 48 C50 54 42 52 38 48 L24 48 C16 48 12 40 14 34 C15 30 17 28 20 28 Z" fill="#ffd43b"/><circle cx="36" cy="36" r="3" fill="#123"/></g>`);
     }
     if (id === "cpp") {
       return S(`

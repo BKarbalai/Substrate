@@ -351,6 +351,62 @@ h2 { letter-spacing: -0.02em; }
 .journey-card .course-progress + .button-card { margin-top: 0; }
 .course-available { outline: 1.5px solid rgb(0 113 227 / 25%); }
 
+/* ---------- CodeDex-style course cards ---------- */
+.codedex-card {
+  border-radius: 14px;
+  background: #0d1526;
+  color: #f5f7fa;
+  box-shadow: 0 10px 28px rgb(2 6 23 / 28%);
+  outline: 1px solid rgb(148 163 184 / 22%);
+}
+.codedex-card:hover { box-shadow: 0 16px 36px rgb(2 6 23 / 36%); }
+.codedex-card.course-available { outline-color: rgb(148 163 184 / 35%); }
+.course-banner { height: 118px; flex: 0 0 118px; overflow: hidden; }
+.course-banner-svg { display: block; width: 100%; height: 100%; }
+.codedex-card-copy { padding: 18px 20px 20px; }
+.codedex-kicker { color: #8b98ad; }
+.codedex-card h3 { margin: 10px 0 7px; color: #ffffff; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+.codedex-desc {
+  min-height: 66px;
+  margin-bottom: 16px;
+  color: #aab6c8;
+  font-size: 15px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.course-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.course-level-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #232c3f;
+  color: #dbe4f0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.level-bars { display: inline-flex; align-items: end; gap: 2px; }
+.level-bars span { display: block; width: 3px; border-radius: 2px; background: #9fb4d0; }
+.course-done { display: inline-flex; align-items: center; gap: 6px; color: #b7f26d; font-size: 14px; font-weight: 800; }
+.done-check {
+  display: grid;
+  width: 20px; height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: #7ac74f;
+  color: #0d1526;
+  font-size: 12px;
+  font-weight: 900;
+}
+.codedex-open { margin-top: 12px; color: #7dd3fc; font-size: 14px; font-weight: 600; }
+.codedex-open:hover { color: #bae6fd; }
+:root[data-theme="dark"] .codedex-card { background: #0d1526; }
+
 /* ---------- Catalog ---------- */
 .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
 .filter-chip {
