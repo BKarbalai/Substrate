@@ -74,13 +74,18 @@ in the browser.
 
 - Home page and course catalog with CS/Electronics filters
 - Course-to-path navigation and a Digital Logic learning path
-- Two-pane lesson layout with the code workspace on the left and reading on the right
+- Two-pane lesson layout with the reading pane (its own scroll and recap pinned at the bottom) on the left and the tasks/tests on the right
 - Dashboard with XP, daily streak, level, and a weekly study goal
 
 Routes are hash-based (for example `#/catalog`, `#/paths/digital-logic`,
 `#/dashboard`, `#/signup`, `#/login`, `#/forgot-password`, and
 `#/lesson/digital-logic/<lesson-id>`). Course metadata lives in `courses.js`.
-Digital Logic has 15 lessons across five days (about seven hours), plus two
-separate bonus topics. Authenticated users' profile and lesson progress are
-stored in Supabase; sign-in is required for the dashboard and lesson pages.
-There is no logic-gate simulation or payment flow.
+Digital Logic has 13 core lessons across five days (about 2.8 hours) plus
+five optional bonus lessons, all defined in `digital-logic.js`. Only lessons
+1–3 are released (`available`); the rest are fully written but shown as
+coming soon — flip `status` in the data file (and the SQL seed) to release
+them. Lessons support MCQ, number, truth-table, expression (checked against
+the full truth table, not text), circuit-builder and K-map tasks; a lesson
+completes at 70% correct tasks. Authenticated users' profile and lesson
+progress are stored in Supabase; sign-in is required for the dashboard and
+lesson pages when Supabase is configured. There is no payment flow.

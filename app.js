@@ -22,7 +22,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   let progress = loadProgress();
   let selectedFilter = "all";
   let activeLessonId = "";
-  let editorText = "";
+  let taskState = null;
   let authUser = null;
   let authProfile = { name: "", xp: 0, streak: 0, lastStudyDate: "" };
   let authReady = false;
@@ -75,7 +75,13 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
           ? parsed.studyDays.filter((day) => typeof day === "string")
           : [],
         completedLessons: Array.isArray(parsed.completedLessons)
-          ? parsed.completedLessons.filter((id) => typeof id === "string")
+          ? [...new Set(parsed.completedLessons
+            .filter((id) => typeof id === "string")
+            .map((id) => ({
+              "digital-logic:bits-and-basic-gates": "digital-logic:bits-and-binary-numbers",
+              "digital-logic:other-logic-gates": "digital-logic:nand-nor-xor-xnor",
+              "digital-logic:truth-tables-and-circuits": "digital-logic:truth-tables-and-reading-circuits",
+            }[id] || id)))]
           : [],
       };
     } catch {
@@ -380,7 +386,9 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   }
 
   function completionPercent(path) {
-    const lessons = Array.isArray(path.lessons) ? path.lessons.filter((lesson) => lesson && typeof lesson.id === "string") : [];
+    const all = Array.isArray(path.lessons) ? path.lessons.filter((lesson) => lesson && typeof lesson.id === "string") : [];
+    const available = all.filter((lesson) => lesson.status === "available");
+    const lessons = available.length ? available : all;
     const completed = lessons.filter((lesson) => progress.completedLessons.includes(`${path.id}:${lesson.id}`)).length;
     return lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
   }
@@ -455,60 +463,33 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
 
   function courseArtwork(courseId) {
     const artwork = {
-      python: `
-        <svg viewBox="0 0 320 108" aria-hidden="true">
-          <path d="M123 18h42a12 12 0 0 1 12 12v13h-45a12 12 0 0 0-12 12v5h-10a12 12 0 0 1-12-12V38a20 20 0 0 1 20-20Z" fill="#b9d8f6"/>
-          <circle cx="158" cy="29" r="3" fill="#fff"/>
-          <path d="M197 90h-42a12 12 0 0 1-12-12V65h45a12 12 0 0 0 12-12v-5h10a12 12 0 0 1 12 12v10a20 20 0 0 1-20 20Z" fill="#315f91"/>
-          <circle cx="162" cy="79" r="3" fill="#fff"/>
-          <text x="45" y="65" fill="#315f91" font-family="monospace" font-size="17">&gt;&gt;&gt;</text>
-          <text x="250" y="64" fill="#315f91" font-family="monospace" font-size="15">print()</text>
-        </svg>`,
-      cpp: `
-        <svg viewBox="0 0 320 108" aria-hidden="true">
-          <rect x="106" y="15" width="108" height="78" rx="14" fill="#eaf3fc"/>
-          <text x="160" y="68" fill="#315f91" font-family="monospace" font-size="31" font-weight="600" text-anchor="middle">C++</text>
-          <path d="M38 40h29m-29 28h29M253 40h29m-29 28h29" stroke="#a9cff2" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="38" cy="40" r="4" fill="#315f91"/><circle cx="282" cy="68" r="4" fill="#315f91"/>
-        </svg>`,
+      python: `<svg class="course-brand-icon" viewBox="0.21 -0.077 110 110" aria-hidden="true"><linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="63.8159" y1="56.6829" x2="118.4934" y2="1.8225" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#387EB8"/> <stop offset="1" style="stop-color:#366994"/></linearGradient><path fill="url(#SVGID_1_)" d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z M40.273,8.392c2.662,0,4.813,2.15,4.813,4.813 c0,2.661-2.151,4.813-4.813,4.813s-4.813-2.151-4.813-4.813C35.46,10.542,37.611,8.392,40.273,8.392z"/><linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="97.0444" y1="21.6321" x2="155.6665" y2="-34.5308" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#FFE052"/> <stop offset="1" style="stop-color:#FFC331"/></linearGradient><path fill="url(#SVGID_2_)" d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z M70.148,101.454c-2.662,0-4.813-2.151-4.813-4.813 s2.15-4.813,4.813-4.813c2.661,0,4.813,2.151,4.813,4.813S72.809,101.454,70.148,101.454z"/></svg>`,
+      cpp: `<svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#00599C"><title>C++</title><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></svg>`,
+      github: `<span class="course-icon-tile"><svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>`,
       "data-structures": `
         <svg viewBox="0 0 320 108" aria-hidden="true">
-          <path d="M84 55h68m16 0h68M118 33v44m84-44v44m-42-22V30" stroke="#a9cff2" stroke-width="3" stroke-linecap="round"/>
-          <path d="m156 34 8-8 8 8" fill="none" stroke="#315f91" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="84" cy="55" r="12" fill="#eaf3fc" stroke="#315f91" stroke-width="2"/>
-          <circle cx="160" cy="55" r="12" fill="#b9d8f6" stroke="#315f91" stroke-width="2"/>
-          <circle cx="236" cy="55" r="12" fill="#eaf3fc" stroke="#315f91" stroke-width="2"/>
-          <circle cx="118" cy="33" r="8" fill="#fff" stroke="#7eaad3" stroke-width="2"/>
-          <circle cx="118" cy="77" r="8" fill="#fff" stroke="#7eaad3" stroke-width="2"/>
-          <circle cx="202" cy="33" r="8" fill="#fff" stroke="#7eaad3" stroke-width="2"/>
-          <circle cx="202" cy="77" r="8" fill="#fff" stroke="#7eaad3" stroke-width="2"/>
+          <path d="M84 55h68m16 0h68M118 33v44m84-44v44m-42-22V30" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>
+          <path d="m156 34 8-8 8 8" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="84" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="160" cy="55" r="12" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="236" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="118" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="118" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="202" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="202" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
         </svg>`,
       "digital-logic": `
         <svg viewBox="0 0 320 108" aria-hidden="true">
-          <path d="M42 36h48m-48 36h48m76-36h49m-49 36h49m48-36h36m-36 36h36" stroke="#8ab6df" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M90 23h21a25 25 0 0 1 0 50H90Z" fill="#eaf3fc" stroke="#315f91" stroke-width="2"/>
-          <path d="M166 23h21a25 25 0 0 1 0 50h-21Z" fill="#b9d8f6" stroke="#315f91" stroke-width="2"/>
-          <circle cx="266" cy="54" r="13" fill="#fff" stroke="#315f91" stroke-width="2"/>
-          <circle cx="42" cy="36" r="4" fill="#315f91"/><circle cx="42" cy="72" r="4" fill="#315f91"/>
-        </svg>`,
-      "computer-architecture": `
-        <svg viewBox="0 0 320 108" aria-hidden="true">
-          <rect x="77" y="23" width="68" height="26" rx="6" fill="#eaf3fc" stroke="#8ab6df" stroke-width="2"/>
-          <rect x="175" y="23" width="68" height="26" rx="6" fill="#b9d8f6" stroke="#315f91" stroke-width="2"/>
-          <rect x="126" y="61" width="68" height="26" rx="6" fill="#fff" stroke="#315f91" stroke-width="2"/>
-          <path d="M145 36h30m-64 13v12m98-12v12m-49-12v12" fill="none" stroke="#315f91" stroke-width="2"/>
-          <circle cx="88" cy="36" r="3" fill="#315f91"/><circle cx="186" cy="36" r="3" fill="#315f91"/>
-        </svg>`,
-      "embedded-systems": `
-        <svg viewBox="0 0 320 108" aria-hidden="true">
-          <rect x="128" y="24" width="64" height="60" rx="9" fill="#eaf3fc" stroke="#315f91" stroke-width="2"/>
-          <rect x="143" y="38" width="34" height="32" rx="4" fill="#b9d8f6"/>
-          <path d="M140 14v10m20-10v10m20-10v10m-40 60v10m20-10v10m20-10v10m-62-53h10m-10 20h10m64-20h10m-10 20h10" stroke="#315f91" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M151 54h18m-9-9v18" stroke="#315f91" stroke-width="2" stroke-linecap="round"/>
+          <path d="M42 36h48m-48 36h48m76-36h49m-49 36h49m48-36h36m-36 36h36" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M90 23h21a25 25 0 0 1 0 50H90Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+          <path d="M166 23h21a25 25 0 0 1 0 50h-21Z" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
+          <circle cx="266" cy="54" r="13" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+          <circle cx="42" cy="36" r="4" fill="#0f766e"/><circle cx="42" cy="72" r="4" fill="#0f766e"/>
         </svg>`,
     };
     const safeId = typeof courseId === "string" ? courseId : "course";
-    return `<div class="course-art course-art-${escapeHtml(safeId)}">${artwork[safeId] || ""}</div>`;
+    const content = artwork[safeId] || "";
+    return `<div class="course-art course-art-${escapeHtml(safeId)}">${content}</div>`;
   }
 
   function courseCard(course) {
@@ -542,49 +523,47 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
 
   function heroArtwork() {
     return `
-      <svg viewBox="0 0 760 440" role="img" aria-labelledby="hero-art-title">
-        <title id="hero-art-title">A glowing processor connected to a network of circuit traces</title>
-        <g fill="none" stroke="#57c6c2" stroke-width="3">
-          <path d="M84 91h116v55h79m-195 0h62v83h125M43 280h94v-51h143m-90 132h95v-69h67m266-210h-89v69h-87m178 16h-71v84h-97m146 24h-117v57h-58m222 6h-120"/>
-          <path d="M72 354h78v-56m396-185h-67V59m137 135h-47m-320 152h54"/>
+      <svg viewBox="0 0 640 440" role="img" aria-labelledby="hero-art-title">
+        <title id="hero-art-title">A friendly code editor with a working circuit preview</title>
+        <circle cx="520" cy="80" r="130" fill="#dbeafe"/>
+        <circle cx="120" cy="360" r="110" fill="#e0e7ff"/>
+        <rect x="90" y="70" width="460" height="300" rx="24" fill="#ffffff" stroke="#e5e5ea" stroke-width="2"/>
+        <rect x="90" y="70" width="460" height="52" rx="24" fill="#f5f5f7"/>
+        <rect x="90" y="98" width="460" height="24" fill="#f5f5f7"/>
+        <circle cx="122" cy="96" r="7" fill="#ff5f57"/><circle cx="146" cy="96" r="7" fill="#febc2e"/><circle cx="170" cy="96" r="7" fill="#28c840"/>
+        <rect x="196" y="88" width="120" height="16" rx="8" fill="#e5e5ea"/>
+        <g font-family="ui-monospace, Menlo, monospace" font-size="17">
+          <text x="120" y="166" fill="#7c3aed">def</text><text x="168" y="166" fill="#1d1d1f">hello</text><text x="240" y="166" fill="#1d1d1f">():</text>
+          <text x="150" y="202" fill="#0071e3">print</text><text x="212" y="202" fill="#1d1d1f">(</text><text x="224" y="202" fill="#e93d82">"you built this!"</text><text x="382" y="202" fill="#1d1d1f">)</text>
+          <text x="120" y="248" fill="#0f766e">result</text><text x="196" y="248" fill="#1d1d1f">=</text><text x="224" y="248" fill="#f59e0b">True</text>
         </g>
-        <g fill="#79dad2">
-          <circle cx="84" cy="91" r="6"/><circle cx="43" cy="280" r="6"/><circle cx="164" cy="146" r="6"/>
-          <circle cx="72" cy="354" r="6"/><circle cx="604" cy="95" r="6"/><circle cx="656" cy="269" r="6"/>
-          <circle cx="688" cy="368" r="6"/><circle cx="663" cy="194" r="6"/>
-        </g>
-        <g fill="#143d51" stroke="#9ce6dc" stroke-width="3">
-          <rect x="276" y="126" width="220" height="186" rx="18"/>
-          <rect x="300" y="150" width="172" height="138" rx="10" fill="#0c2f43"/>
-          <path d="M258 159h18m-18 28h18m-18 28h18m-18 28h18m-18 28h18m220-112h18m-18 28h18m-18 28h18m-18 28h18m-18 28h18" stroke-linecap="square"/>
-          <path d="M327 194h28v-18h37v18h27m-92 32h33v26h43v-26h21" fill="none"/>
-        </g>
-        <g fill="#a5eee1">
-          <rect x="357" y="176" width="18" height="18"/><rect x="375" y="194" width="18" height="18"/>
-          <rect x="411" y="194" width="18" height="18"/><rect x="339" y="226" width="18" height="18"/>
-          <rect x="393" y="226" width="18" height="18"/><rect x="411" y="244" width="18" height="18"/>
-          <rect x="303" y="94" width="12" height="12" opacity=".65"/><rect x="507" y="330" width="12" height="12" opacity=".65"/>
-          <rect x="205" y="330" width="8" height="8" opacity=".7"/><rect x="548" y="90" width="8" height="8" opacity=".7"/>
-        </g>
-        <g fill="#d8efe8" opacity=".7">
-          <rect x="110" y="180" width="8" height="8"/><rect x="621" y="335" width="8" height="8"/>
-          <rect x="544" y="265" width="8" height="8"/><rect x="229" y="79" width="8" height="8"/>
-        </g>
+        <rect x="120" y="282" width="150" height="34" rx="17" fill="#0071e3"/>
+        <path d="M139 299l10-10 10 10-10 10z" fill="#fff" transform="translate(0,-10)"/>
+        <text x="172" y="304" fill="#fff" font-family="Inter, sans-serif" font-size="15" font-weight="600">Run it</text>
+        <rect x="330" y="150" width="180" height="150" rx="18" fill="#f0fdf9" stroke="#ccfbf1" stroke-width="2"/>
+        <path d="M360 190h36m-36 36h36m30-36h28m-28 36h28m28-18h24" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+        <path d="M396 178h12a14 14 0 0 1 0 28h-12z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+        <path d="M466 178h12a14 14 0 0 1 0 28h-12z" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
+        <circle cx="522" cy="192" r="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+        <rect x="356" y="252" width="128" height="24" rx="12" fill="#0f766e"/>
+        <text x="420" y="268" fill="#fff" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Circuit works</text>
+        <circle cx="566" cy="236" r="30" fill="#0071e3"/><path d="M560 224l20 12-20 12z" fill="#fff"/>
+        <rect x="56" y="300" width="92" height="92" rx="24" fill="#111"/><text x="102" y="356" fill="#fff" font-family="ui-monospace, monospace" font-size="30" font-weight="700" text-anchor="middle">C++</text>
       </svg>`;
   }
 
   function renderHome() {
     const tracks = [
       { id: "CS", title: "Computer Science", note: "From first programs to how computers think." },
-      { id: "ECE", title: "Electronics & ECE", note: "Explore logic, circuits, and embedded systems." },
+      { id: "ECE", title: "Electronics & ECE", note: "Explore logic gates, circuits, and how computers think." },
     ];
     return `
       <section class="hero-banner page-width">
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Learn by making</p>
-          <h1>Learn computer science and electronics by building real things</h1>
-          <p class="hero-description">Hands-on learning journeys that connect code, circuits, and the ideas behind them.</p>
-          <a class="button button-primary hero-cta" href="#/paths/digital-logic">Start for free <span aria-hidden="true">→</span></a>
+          <h1>Learn to code and build <span class="gradient-text">real things</span></h1>
+          <p class="hero-description">Friendly, hands-on lessons that take you from your first line of code to circuits that actually work. No experience needed.</p>
+          <a class="button button-primary hero-cta" href="#/paths/digital-logic">Start learning free <span aria-hidden="true">→</span></a>
         </div>
         <div class="hero-illustration" aria-hidden="true">${heroArtwork()}</div>
       </section>
@@ -630,7 +609,8 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     const percent = completionPercent(path);
     const next = currentNode(path);
     const lessons = Array.isArray(path.lessons) ? path.lessons.filter((lesson) => lesson && typeof lesson.id === "string") : [];
-    const completedCount = lessons.filter((lesson) => progress.completedLessons.includes(lessonKey(path, lesson))).length;
+    const availableLessons = lessons.filter((lesson) => lesson.status === "available");
+    const completedCount = availableLessons.filter((lesson) => progress.completedLessons.includes(lessonKey(path, lesson))).length;
     const lessonCount = typeof path.lessonCount === "number"
       ? path.lessonCount
       : lessons.length || courseValue(path.lessonCount);
@@ -639,7 +619,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <a class="back-link" href="#/">← Home</a>
         <div class="path-heading">
           <div><p class="eyebrow">${escapeHtml(courseTrackLabel(path.track))} / Learning path</p><h1>${escapeHtml(path.title || "Course details coming soon")}</h1><p>${escapeHtml(path.description || "Course details will be added soon.")}</p></div>
-          <div class="path-progress-card"><div class="progress-label"><strong>Course progress</strong><span>${completedCount} of ${escapeHtml(courseValue(path.lessonCount))} lessons</span></div><div class="progress-track large" role="progressbar" aria-label="Course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div><p>${escapeHtml(courseCardDetails(path))}</p></div>
+          <div class="path-progress-card"><div class="progress-label"><strong>Course progress</strong><span>${completedCount} of ${availableLessons.length || escapeHtml(courseValue(path.lessonCount))} available lessons</span></div><div class="progress-track large" role="progressbar" aria-label="Course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div><p>${escapeHtml(courseCardDetails(path))}</p></div>
         </div>
         <div class="map-layout">
           <div class="path-map">
@@ -663,7 +643,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
               </article>`;
             }).join("") : `<div class="empty-state course-outline-notice"><p class="eyebrow">Learning path</p><h2>Lesson outline coming soon</h2><p>The Digital Logic path is listed as ${lessonCount} lessons. The lesson titles and descriptions will appear here once the course outline is added.</p></div>`}
             ${lessons.some((lesson) => lesson.status === "coming soon") ? '<p class="notify-disclaimer">Notify me sign-ups are not active yet; no email addresses are collected.</p>' : ""}
-            ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="bonus-lessons"><p class="eyebrow">Bonus lessons · separate from the ${escapeHtml(courseValue(path.lessonCount))}</p>${path.bonusLessons.map((lesson) => `<article class="bonus-lesson"><span class="badge badge-soon">Coming soon</span><h2>${escapeHtml(lesson.title || "Bonus lesson")}</h2><p>${escapeHtml(lesson.description || "Bonus lesson details will be added soon.")}</p></article>`).join("")}</section>` : ""}
+            ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="bonus-lessons"><p class="eyebrow">Bonus lessons · separate from the ${escapeHtml(courseValue(path.lessonCount))}</p>${path.bonusLessons.map((lesson) => `<article class="bonus-lesson"><span class="badge badge-soon">Coming soon</span><h2>${escapeHtml(lesson.title || "Bonus lesson")}</h2><p>${escapeHtml(lesson.description || "Bonus lesson details will be added soon.")}</p>${Number.isFinite(lesson.minutes) ? `<p class="bonus-meta">${lesson.minutes} min</p>` : ""}</article>`).join("")}</section>` : ""}
           </div>
           <aside class="path-sidebar">
             <p class="eyebrow">Your progress</p>
@@ -676,54 +656,203 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       </section>`;
   }
 
+  function shuffleIndexes(count) {
+    const indexes = Array.from({ length: count }, (_, i) => i);
+    for (let i = indexes.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+    }
+    return indexes;
+  }
+
+  function initTaskState(node) {
+    const tasks = Array.isArray(node.tasks) ? node.tasks : [];
+    taskState = { correct: {}, feedback: {}, answers: {}, orders: {}, truth: {}, gates: {}, kmap: {}, wrongRows: {} };
+    tasks.forEach((task, idx) => {
+      if (task.type === "mcq" && Array.isArray(task.options)) taskState.orders[idx] = shuffleIndexes(task.options.length);
+      if (task.type === "truth_table") taskState.truth[idx] = Array(2 ** (task.inputs?.length || 1)).fill(null);
+      if (task.type === "build") {
+        const allowed = Array.isArray(task.allowedGates) && task.allowedGates.length ? task.allowedGates : ["AND", "OR", "NOT"];
+        taskState.gates[idx] = [{ type: allowed[0], in1: task.inputs?.[0] || "A", in2: task.inputs?.[1] || task.inputs?.[0] || "A" }];
+      }
+      if (task.type === "kmap") taskState.kmap[idx] = { groups: [[]] };
+    });
+  }
+
+  function readingBlocksHtml(blocks) {
+    const list = Array.isArray(blocks) ? blocks : typeof blocks === "string" && blocks ? [blocks] : [];
+    return list.map((block) => {
+      if (typeof block === "string") return `<p>${escapeHtml(block)}</p>`;
+      if (block && Array.isArray(block.list)) {
+        return `<ul class="reading-list">${block.list.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+      }
+      if (block && Array.isArray(block.table) && block.table.length) {
+        const [head, ...rows] = block.table;
+        return `<div class="reading-table-wrap"><table class="reading-table"><thead><tr>${head.map((cell) => `<th>${escapeHtml(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      }
+      return "";
+    }).join("");
+  }
+
+  const TASK_TYPE_LABELS = { mcq: "Multiple choice", number: "Type the answer", truth_table: "Truth table", expression: "Type an expression", build: "Build the circuit", kmap: "K-map" };
+
+  function truthTableHtml(task, idx, correct) {
+    const vars = Array.isArray(task.inputs) ? task.inputs : ["A", "B"];
+    const cells = taskState.truth[idx] || [];
+    const wrongRows = taskState.wrongRows[idx] || [];
+    const rows = 2 ** vars.length;
+    let body = "";
+    for (let row = 0; row < rows; row += 1) {
+      const env = rowEnv(vars, row);
+      const value = cells[row];
+      body += `<tr class="${wrongRows.includes(row) ? "is-wrong-row" : ""}">${vars.map((v) => `<td>${env[v]}</td>`).join("")}<td><button type="button" class="truth-cell ${value !== null && value !== undefined ? "filled" : ""}" data-action="truth-cell" data-task="${idx}" data-row="${row}" ${correct ? "disabled" : ""} aria-label="Output for row ${vars.map((v) => `${v}=${env[v]}`).join(", ")}">${value === null || value === undefined ? "?" : value}</button></td></tr>`;
+    }
+    return `<div class="reading-table-wrap"><table class="reading-table truth-table"><thead><tr>${vars.map((v) => `<th>${escapeHtml(v)}</th>`).join("")}<th>F</th></tr></thead><tbody>${body}</tbody></table></div><p class="task-note">Tap a ? cell to toggle it between 0 and 1.</p>`;
+  }
+
+  function gateSources(task, gateIndex) {
+    const vars = Array.isArray(task.inputs) ? task.inputs : ["A", "B"];
+    const earlier = [];
+    for (let k = 0; k < gateIndex; k += 1) earlier.push(`G${k + 1}`);
+    return [...vars, ...earlier];
+  }
+
+  function buildTaskHtml(task, idx, correct) {
+    const gates = taskState.gates[idx] || [];
+    const allowed = Array.isArray(task.allowedGates) && task.allowedGates.length ? task.allowedGates : ["AND", "OR", "NOT"];
+    const maxGates = Number.isFinite(task.maxGates) ? task.maxGates : 99;
+    const rows = gates.map((gate, gi) => {
+      const sources = gateSources(task, gi);
+      const options = (selected) => sources.map((src) => `<option value="${src}" ${src === selected ? "selected" : ""}>${src}</option>`).join("");
+      const in1 = sources.includes(gate.in1) ? gate.in1 : sources[0];
+      const in2 = sources.includes(gate.in2) ? gate.in2 : sources[0];
+      return `<div class="gate-row"><span class="gate-name">G${gi + 1}</span><label>Gate<select data-gate-select="${idx}:${gi}:type" ${correct ? "disabled" : ""}>${allowed.map((t) => `<option value="${t}" ${t === gate.type ? "selected" : ""}>${t}</option>`).join("")}</select></label><label>Input 1<select data-gate-select="${idx}:${gi}:in1" ${correct ? "disabled" : ""}>${options(in1)}</select></label>${gate.type === "NOT" ? '<span class="gate-none">1 input</span>' : `<label>Input 2<select data-gate-select="${idx}:${gi}:in2" ${correct ? "disabled" : ""}>${options(in2)}</select></label>`}<button class="button button-secondary button-small" type="button" data-action="remove-gate" data-task="${idx}" data-gate="${gi}" ${correct || gates.length <= 1 ? "disabled" : ""}>Remove</button></div>`;
+    }).join("");
+    return `<div class="gate-list">${rows}</div><div class="workspace-actions"><button class="button button-secondary button-small" type="button" data-action="add-gate" data-task="${idx}" ${correct || gates.length >= maxGates ? "disabled" : ""}>Add gate (${gates.length}/${maxGates})</button></div><p class="task-note">Wire gates left to right: later gates can use G1, G2… as inputs. The output F is the last gate.</p>`;
+  }
+
+  function kmapLayout(task) {
+    const gray = [0, 1, 3, 2];
+    if (task.vars.length === 4) {
+      return { rowVals: gray, colVals: gray, rowLabel: (v) => `AB=${String(v).padStart(2, "0")}`, colLabel: (v) => `CD=${String(v).padStart(2, "0")}` };
+    }
+    return { rowVals: [0, 1], colVals: gray, rowLabel: (v) => `A=${v}`, colLabel: (v) => `BC=${String(v).padStart(2, "0")}` };
+  }
+
+  function kmapCellMinterm(task, rowVal, colVal) {
+    return task.vars.length === 4 ? rowVal * 4 + colVal : rowVal * 4 + colVal;
+  }
+
+  function kmapGridHtml(task, idx, correct) {
+    const layout = kmapLayout(task);
+    const groups = taskState.kmap[idx]?.groups || [[]];
+    const groupOf = {};
+    groups.forEach((group, gi) => group.forEach((cell) => { if (groupOf[cell] === undefined) groupOf[cell] = gi + 1; }));
+    const cellText = (cell) => {
+      if ((task.dontCares || []).includes(cell)) return "X";
+      if ((task.ones || []).includes(cell)) return task.pos ? "0" : "1";
+      return task.pos ? "1" : "0";
+    };
+    const head = `<tr><th></th>${layout.colVals.map((v) => `<th>${layout.colLabel(v)}</th>`).join("")}</tr>`;
+    const body = layout.rowVals.map((rowVal) => {
+      const cells = layout.colVals.map((colVal) => {
+        const cell = kmapCellMinterm(task, rowVal, colVal);
+        const inGroup = groupOf[cell] !== undefined;
+        return `<td><button type="button" class="kmap-cell ${inGroup ? "is-grouped" : ""}" data-action="kmap-cell" data-task="${idx}" data-cell="${cell}" ${correct ? "disabled" : ""} aria-label="Cell m${cell}">${cellText(cell)}${inGroup ? `<sup>${groupOf[cell]}</sup>` : ""}</button></td>`;
+      }).join("");
+      return `<tr><th>${layout.rowLabel(rowVal)}</th>${cells}</tr>`;
+    }).join("");
+    const filled = groups.filter((g) => g.length).length;
+    return `<div class="reading-table-wrap"><table class="reading-table kmap-table"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="task-note">Tap cells to add them to the current group (wrap-around edges count). Groups used: ${filled}. Then type the expression below.</p><div class="workspace-actions"><button class="button button-secondary button-small" type="button" data-action="kmap-new-group" data-task="${idx}" ${correct ? "disabled" : ""}>New group</button><button class="button button-secondary button-small" type="button" data-action="kmap-undo-group" data-task="${idx}" ${correct ? "disabled" : ""}>Undo group</button><button class="button button-secondary button-small" type="button" data-action="kmap-clear" data-task="${idx}" ${correct ? "disabled" : ""}>Clear all</button></div>`;
+  }
+
+  function renderTask(task, idx) {
+    const correct = Boolean(taskState.correct[idx]);
+    const feedback = taskState.feedback[idx];
+    const placeholder = task.type === "expression" ? "Type an expression, e.g. A.B' + C" : task.type === "kmap" ? "Type the simplified expression, e.g. AB + C" : "Type your answer";
+    let control = "";
+    if (task.type === "mcq" && Array.isArray(task.options)) {
+      const order = taskState.orders[idx] || task.options.map((_, i) => i);
+      control = `<fieldset class="mcq-options">${order.map((origIdx) => `<label class="mcq-option"><input type="radio" name="task-${idx}" value="${origIdx}" data-task-radio="${idx}" ${correct ? "disabled" : ""} ${Number(taskState.answers[idx]) === origIdx ? "checked" : ""}><span>${escapeHtml(task.options[origIdx])}</span></label>`).join("")}</fieldset>`;
+    } else if (task.type === "truth_table") {
+      control = truthTableHtml(task, idx, correct);
+    } else if (task.type === "build") {
+      control = buildTaskHtml(task, idx, correct);
+    } else if (task.type === "kmap") {
+      control = `${kmapGridHtml(task, idx, correct)}<label class="sr-only" for="task-answer-${idx}">Simplified expression</label><input id="task-answer-${idx}" class="task-text-input" data-task-input="${idx}" type="text" value="${escapeHtml(taskState.answers[idx] || "")}" placeholder="${placeholder}" spellcheck="false" ${correct ? "disabled" : ""}>`;
+    } else {
+      control = `<label class="sr-only" for="task-answer-${idx}">Your answer</label><input id="task-answer-${idx}" class="task-text-input" data-task-input="${idx}" type="text" value="${escapeHtml(taskState.answers[idx] || "")}" placeholder="${placeholder}" spellcheck="false" ${correct ? "disabled" : ""}>`;
+    }
+    return `
+      <article class="task-card ${correct ? "is-correct-card" : ""}" aria-labelledby="task-title-${idx}">
+        <div class="task-head"><span class="task-type" id="task-type-${idx}">${TASK_TYPE_LABELS[task.type] || "Task"} ${idx + 1}</span>${correct ? '<span class="task-done">Correct ✓</span>' : ""}</div>
+        <p class="task-prompt" id="task-title-${idx}">${escapeHtml(task.prompt || "Answer this task.")}</p>
+        ${task.hint ? `<p class="task-hint">Hint: ${escapeHtml(task.hint)}</p>` : ""}
+        ${control}
+        ${feedback ? `<div class="task-feedback ${feedback.ok ? "is-correct" : "is-incorrect"}" role="status">${escapeHtml(feedback.msg)}${correct && task.explanation ? `<span class="task-explanation">${escapeHtml(task.explanation)}</span>` : ""}</div>` : ""}
+        ${correct ? "" : `<div class="workspace-actions"><button class="button button-primary button-small" type="button" data-action="check-task" data-task="${idx}">Check answer</button></div>`}
+      </article>`;
+  }
+
   function renderLesson(pathId, nodeId) {
     const path = courseById(pathId);
     const node = path && Array.isArray(path.lessons)
       ? path.lessons.find((item) => item?.id === nodeId)
       : null;
     if (!path || !node) return renderNotFound();
+    if (node.status !== "available") {
+      return `<section class="page-width page-section"><div class="empty-state"><p class="eyebrow">Coming soon</p><h1>${escapeHtml(node.title || "Lesson")}</h1><p>This lesson is written and will be released soon. Lessons 1–3 are available now.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
+    }
     const state = nodeState(path, node);
     if (state === "locked") return `<section class="page-width page-section"><div class="empty-state"><p class="eyebrow">Lesson locked</p><h1>One step at a time.</h1><p>Complete the previous lesson to unlock this activity.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
-    if (activeLessonId !== node.id) {
+    if (activeLessonId !== node.id || !taskState) {
       activeLessonId = node.id;
-      editorText = node.starterCode || "";
+      initTaskState(node);
     }
     const index = path.lessons.findIndex((item) => item.id === node.id);
     const completed = progress.completedLessons.includes(lessonKey(path, node));
-    const nextNode = path.lessons[index + 1];
-    const exercise = node.exercise && typeof node.exercise.prompt === "string"
-      ? node.exercise
-      : null;
+    const nextNode = path.lessons
+      .slice(index + 1)
+      .find((item) => item.status === "available" && !progress.completedLessons.includes(lessonKey(path, item)));
+    const tasks = Array.isArray(node.tasks) ? node.tasks : [];
+    const correctCount = tasks.filter((_, i) => taskState.correct[i]).length;
+    const needed = Math.ceil(tasks.length * 0.7);
+    const lessonDone = completed || (tasks.length > 0 && correctCount >= needed);
+    const reading = readingBlocksHtml(node.reading || "The reading for this lesson is being prepared.");
+    const worked = Array.isArray(node.workedExample) && node.workedExample.length
+      ? `<h2>Worked example</h2>${readingBlocksHtml(node.workedExample)}`
+      : "";
     return `
       <section class="lesson-page">
         <div class="lesson-topbar">
           <a class="back-link" href="#/paths/${path.id}">← ${escapeHtml(path.title)}</a>
           <div class="lesson-progress"><span>Lesson ${index + 1} of ${path.lessons.length}</span><div class="progress-track" role="progressbar" aria-label="Lesson progress" aria-valuenow="${Math.round(((index + 1) / path.lessons.length) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(((index + 1) / path.lessons.length) * 100)}%"></span></div></div>
-          ${completed ? `<a class="button button-primary" href="${nextNode ? `#/lesson/${path.id}/${nextNode.id}` : `#/paths/${path.id}`}">Next <span aria-hidden="true">→</span></a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
+          ${lessonDone && nextNode ? `<a class="button button-primary" href="#/lesson/${path.id}/${nextNode.id}">Next lesson <span aria-hidden="true">→</span></a>` : lessonDone ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
         </div>
         <div class="lesson-panes">
           <section class="lesson-workspace" aria-labelledby="workspace-title">
-            <div class="pane-heading"><h2 id="workspace-title">Practice workspace</h2><span class="workspace-label">ANSWER</span></div>
-            ${exercise ? `<p class="exercise-prompt">${escapeHtml(exercise.prompt)}</p>
-              <label class="sr-only" for="lesson-editor">Your answer</label>
-              <textarea id="lesson-editor" class="code-editor answer-editor" spellcheck="false" placeholder="Type your answer here.">${escapeHtml(editorText)}</textarea>
-              <div class="workspace-output" id="workspace-output" role="status" aria-live="polite">Run your answer to check it, then submit a correct answer to complete the lesson.</div>
-              <div class="workspace-actions"><button class="button button-secondary" type="button" data-action="run-answer">Run</button><button class="button button-primary" type="button" data-action="check-answer">Check answer</button></div>
-              <div class="lesson-hint"><strong>Need a hint?</strong><button class="lesson-hint-button" type="button" data-action="show-hint" aria-expanded="false">Show hint</button><span class="lesson-hint-text" id="lesson-hint-text" hidden>${escapeHtml(exercise.hint || "Review the reading and try again.")}</span></div>`
-              : '<p class="workspace-note">The practice activity for this lesson is being prepared.</p>'}
+            <div class="pane-heading"><h2 id="workspace-title">Your turn</h2><span class="workspace-label">${correctCount}/${tasks.length} correct</span></div>
+            ${tasks.length ? tasks.map(renderTask).join("") : '<p class="workspace-note">The activity for this lesson is being prepared.</p>'}
+            ${lessonDone ? `<p class="task-complete-note">Lesson complete — nice work. +${Number.isFinite(node.xp) ? node.xp : xpPerLesson} XP earned.</p>` : tasks.length ? `<p class="task-note">Answer at least ${needed} of ${tasks.length} tasks correctly (70%) to finish this lesson. Retries are free.</p>` : ""}
           </section>
-          <section class="lesson-instructions" aria-labelledby="lesson-title">
-            <p class="eyebrow">Day ${Number.isFinite(node.day) ? node.day : "TBD"} · ${escapeHtml(node.type || "Lesson")} · ${Number.isFinite(node.minutes) ? node.minutes : "Time to be announced"} min · ${Number.isFinite(node.xp) ? node.xp : xpPerLesson} XP</p>
-            <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
-            <p class="lesson-prompt">${escapeHtml(node.description || "Lesson details will be added soon.")}</p>
-            <h2>Reading</h2>
-            <p>${escapeHtml(node.reading || "The reading will be added with the course material.")}</p>
-            <p class="lesson-material-note">Course explanations and examples will be written from the materials you provide.</p>
-            <a class="lesson-hint-link" href="#/paths/${path.id}">View the full path</a>
+          <section class="lesson-instructions reading-pane" aria-labelledby="lesson-title">
+            <div class="reading-scroll">
+              <p class="eyebrow">Day ${Number.isFinite(node.day) ? node.day : "TBD"} · ${escapeHtml(node.type || "Lesson")} · ${Number.isFinite(node.minutes) ? node.minutes : "Time to be announced"} min · ${Number.isFinite(node.xp) ? node.xp : xpPerLesson} XP</p>
+              <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
+              <p class="lesson-prompt">${escapeHtml(node.description || "Lesson details will be added soon.")}</p>
+              <h2>Reading</h2>
+              ${reading}
+              ${worked}
+            </div>
+            <div class="reading-footer">
+              <p><strong>Recap:</strong> ${escapeHtml(node.recap || "Keep going — you are doing great.")}</p>
+              <a class="lesson-hint-link" href="#/paths/${path.id}">View the full path</a>
+            </div>
           </section>
         </div>
       </section>`;
   }
+
 
   function localDateString(date) {
     const year = date.getFullYear();
@@ -766,42 +895,344 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     return true;
   }
 
-  function answerMatches(exercise, answer) {
-    if (!exercise || !Array.isArray(exercise.acceptedAnswers)) return false;
-    const normalized = answer.trim().toLowerCase().replace(/\s+/g, "");
-    return exercise.acceptedAnswers.some((accepted) => (
-      typeof accepted === "string" && accepted.toLowerCase().replace(/\s+/g, "") === normalized
-    ));
+  function rowEnv(vars, row) {
+    const env = {};
+    vars.forEach((v, i) => { env[v] = (row >> (vars.length - 1 - i)) & 1; });
+    return env;
   }
 
-  async function checkLessonAnswer() {
+  function rowLabel(vars, row) {
+    const env = rowEnv(vars, row);
+    return vars.map((v) => `${v}=${env[v]}`).join(", ");
+  }
+
+  function tokenizeExpression(input) {
+    const tokens = [];
+    const s = String(input || "");
+    let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i += 1; continue; }
+      const rest = s.slice(i).toUpperCase();
+      if (rest.startsWith("XNOR")) { tokens.push({ t: "op", v: "XNOR" }); i += 4; continue; }
+      if (rest.startsWith("XOR")) { tokens.push({ t: "op", v: "XOR" }); i += 3; continue; }
+      if (/[A-Za-z]/.test(c)) { tokens.push({ t: "var", v: c.toUpperCase() }); i += 1; continue; }
+      if (c === "0" || c === "1") { tokens.push({ t: "const", v: Number(c) }); i += 1; continue; }
+      if (c === "'" || c === "!" || c === "~" || c === "." || c === "*" || c === "+" || c === "(" || c === ")") {
+        tokens.push({ t: c });
+        i += 1;
+        continue;
+      }
+      throw new Error(`Unexpected character “${c}”.`);
+    }
+    return tokens;
+  }
+
+  function parseExpression(input) {
+    const tokens = tokenizeExpression(input);
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const canStartUnary = (tok) => tok && (tok.t === "var" || tok.t === "const" || tok.t === "(" || tok.t === "!" || tok.t === "~");
+    function parseOr() {
+      let left = parseAnd();
+      while (peek() && ((peek().t === "+") || (peek().t === "op" && (peek().v === "XOR" || peek().v === "XNOR")))) {
+        const op = peek().t === "+" ? "+" : peek().v;
+        pos += 1;
+        const right = parseAnd();
+        left = { kind: "bin", op, left, right };
+      }
+      return left;
+    }
+    function parseAnd() {
+      let left = parseUnary();
+      for (;;) {
+        const tok = peek();
+        if (tok && (tok.t === "." || tok.t === "*")) {
+          pos += 1;
+          left = { kind: "bin", op: ".", left, right: parseUnary() };
+        } else if (canStartUnary(tok)) {
+          left = { kind: "bin", op: ".", left, right: parseUnary() };
+        } else break;
+      }
+      return left;
+    }
+    function parseUnary() {
+      const tok = peek();
+      if (tok && (tok.t === "!" || tok.t === "~")) {
+        pos += 1;
+        return { kind: "not", expr: parseUnary() };
+      }
+      return parsePostfix();
+    }
+    function parsePostfix() {
+      let expr = parsePrimary();
+      while (peek() && peek().t === "'") {
+        pos += 1;
+        expr = { kind: "not", expr };
+      }
+      return expr;
+    }
+    function parsePrimary() {
+      const tok = peek();
+      if (!tok) throw new Error("That expression ended too soon.");
+      if (tok.t === "var") { pos += 1; return { kind: "var", v: tok.v }; }
+      if (tok.t === "const") { pos += 1; return { kind: "const", v: tok.v }; }
+      if (tok.t === "(") {
+        pos += 1;
+        const inner = parseOr();
+        if (!peek() || peek().t !== ")") throw new Error("A bracket is not closed.");
+        pos += 1;
+        return inner;
+      }
+      throw new Error("Expected a variable, 0, 1 or “(”.");
+    }
+    if (!tokens.length) throw new Error("Type an expression first.");
+    const ast = parseOr();
+    if (pos !== tokens.length) throw new Error("Something extra is left at the end.");
+    return ast;
+  }
+
+  function evalAst(ast, env) {
+    if (ast.kind === "var") return env[ast.v] ? 1 : 0;
+    if (ast.kind === "const") return ast.v;
+    if (ast.kind === "not") return evalAst(ast.expr, env) ? 0 : 1;
+    const l = evalAst(ast.left, env);
+    const r = evalAst(ast.right, env);
+    if (ast.op === "+") return l || r ? 1 : 0;
+    if (ast.op === ".") return l && r ? 1 : 0;
+    if (ast.op === "XOR") return l !== r ? 1 : 0;
+    if (ast.op === "XNOR") return l === r ? 1 : 0;
+    return 0;
+  }
+
+  function collectVars(ast, out = new Set()) {
+    if (ast.kind === "var") out.add(ast.v);
+    else if (ast.kind === "not") collectVars(ast.expr, out);
+    else if (ast.kind === "bin") { collectVars(ast.left, out); collectVars(ast.right, out); }
+    return out;
+  }
+
+  function countLiterals(ast) {
+    if (ast.kind === "var") return 1;
+    if (ast.kind === "const") return 0;
+    if (ast.kind === "not") return countLiterals(ast.expr);
+    return countLiterals(ast.left) + countLiterals(ast.right);
+  }
+
+  function parseNotation(input) {
+    const s = String(input || "").trim().replace(/^F\s*=\s*/i, "");
+    const match = s.match(/^(?:Σ|sum\s*)?m\(([\d,\s]*)\)$/i) || s.match(/^(?:Π|prod\s*)?M\(([\d,\s]*)\)$/i);
+    if (!match) return null;
+    const isProd = /Π|prod/i.test(s.slice(0, 6)) || /^M\(/i.test(s);
+    const rows = match[1].split(",").map((x) => Number(x.trim())).filter((x) => Number.isInteger(x));
+    return { kind: isProd ? "prod" : "sum", rows };
+  }
+
+  function truthFromNotation(notation, vars) {
+    const total = 2 ** vars.length;
+    const set = new Set(notation.rows);
+    return Array.from({ length: total }, (_, row) => (notation.kind === "sum" ? (set.has(row) ? 1 : 0) : (set.has(row) ? 0 : 1)));
+  }
+
+  function evaluateExpressionString(input, vars) {
+    const notation = parseNotation(input);
+    if (notation) return { values: truthFromNotation(notation, vars), literals: null };
+    let ast;
+    try {
+      ast = parseExpression(input);
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "That expression could not be read." };
+    }
+    const used = collectVars(ast);
+    const unknown = [...used].filter((v) => !vars.includes(v));
+    if (unknown.length) return { error: `“${unknown[0]}” is not one of ${vars.join(", ")}.` };
+    const total = 2 ** vars.length;
+    const values = Array.from({ length: total }, (_, row) => evalAst(ast, rowEnv(vars, row)));
+    return { values, literals: countLiterals(ast) };
+  }
+
+  function firstFailingRow(vars, got, want) {
+    for (let row = 0; row < want.length; row += 1) {
+      if (got[row] !== want[row]) return { row, got: got[row], want: want[row] };
+    }
+    return null;
+  }
+
+  function targetValues(task) {
+    if (task.targetNotation) return truthFromNotation(task.targetNotation, task.vars);
+    const evaluated = evaluateExpressionString(task.target, task.vars);
+    return evaluated.values || [];
+  }
+
+  function checkExpressionCore(answer, vars, want, task) {
+    if (!String(answer || "").trim()) return { ok: false, msg: "Type an expression first." };
+    const got = evaluateExpressionString(answer, vars);
+    if (got.error) return { ok: false, msg: `${got.error} Check your brackets and operators.` };
+    const fail = firstFailingRow(vars, got.values, want);
+    if (fail) return { ok: false, msg: `When ${rowLabel(vars, fail.row)} your output is ${fail.got} but should be ${fail.want}.` };
+    if (task && task.mode === "minimal" && Number.isFinite(task.maxLiterals)) {
+      if (got.literals === null) return { ok: false, msg: "Correct, but not fully simplified — write it as a short expression." };
+      if (got.literals > task.maxLiterals) return { ok: false, msg: `Correct, but not fully simplified. You used ${got.literals} literal(s); aim for at most ${task.maxLiterals}.` };
+    }
+    return { ok: true, msg: "Correct." };
+  }
+
+  function normalizeNumber(value) {
+    return String(value || "").replace(/\s+/g, "").replace(/^0+(?=\d)/, "");
+  }
+
+  function gateOutput(type, a, b) {
+    if (type === "NOT") return a ? 0 : 1;
+    if (type === "AND") return a && b ? 1 : 0;
+    if (type === "OR") return a || b ? 1 : 0;
+    if (type === "NAND") return a && b ? 0 : 1;
+    if (type === "NOR") return a || b ? 0 : 1;
+    if (type === "XOR") return a !== b ? 1 : 0;
+    if (type === "XNOR") return a === b ? 1 : 0;
+    return 0;
+  }
+
+  function kmapCellPosition(task, cell) {
+    const vars = task.vars;
+    const bits = vars.map((_, i) => (cell >> (vars.length - 1 - i)) & 1);
+    const layout = kmapLayout(task);
+    if (vars.length === 4) {
+      const rowVal = bits[0] * 2 + bits[1];
+      const colVal = bits[2] * 2 + bits[3];
+      return { r: layout.rowVals.indexOf(rowVal), c: layout.colVals.indexOf(colVal) };
+    }
+    const rowVal = bits[0];
+    const colVal = bits[1] * 2 + bits[2];
+    return { r: layout.rowVals.indexOf(rowVal), c: layout.colVals.indexOf(colVal) };
+  }
+
+  function kmapValidRectangles(task) {
+    const layout = kmapLayout(task);
+    const rowCount = layout.rowVals.length;
+    const colCount = layout.colVals.length;
+    const valid = new Set();
+    const segments = (count) => {
+      const out = [];
+      for (let start = 0; start < count; start += 1) {
+        for (const size of [1, 2, 4, 8, 16]) {
+          if (size > count) break;
+          out.push(Array.from({ length: size }, (_, k) => (start + k) % count));
+        }
+      }
+      return out;
+    };
+    for (const rows of segments(rowCount)) {
+      for (const cols of segments(colCount)) {
+        const cells = [];
+        for (const r of rows) for (const c of cols) {
+          cells.push(kmapCellMinterm(task, layout.rowVals[r], layout.colVals[c]));
+        }
+        valid.add(cells.slice().sort((a, b) => a - b).join(","));
+      }
+    }
+    return valid;
+  }
+
+  function checkTaskResult(task, idx) {
+    if (task.type === "mcq") {
+      const selected = taskState.answers[idx];
+      if (selected === undefined || selected === "") return { ok: false, msg: "Choose an option first." };
+      return Number(selected) === task.answerIndex
+        ? { ok: true, msg: "Correct." }
+        : { ok: false, msg: "Not quite — look back at the reading and try again." };
+    }
+    if (task.type === "number") {
+      const raw = String(taskState.answers[idx] || "");
+      if (!raw.trim()) return { ok: false, msg: "Type a number first." };
+      return normalizeNumber(raw) === normalizeNumber(task.answer)
+        ? { ok: true, msg: "Correct." }
+        : { ok: false, msg: task.hint ? `Not quite. Hint: ${task.hint}` : "Not quite — check the reading and try again." };
+    }
+    if (task.type === "truth_table") {
+      const cells = taskState.truth[idx] || [];
+      const wrong = [];
+      task.outputs.forEach((want, row) => { if (cells[row] !== want) wrong.push(row); });
+      taskState.wrongRows[idx] = wrong;
+      return wrong.length
+        ? { ok: false, msg: `Check row${wrong.length > 1 ? "s" : ""} ${wrong.map((r) => r + 1).join(", ")} — the highlighted rows still need work.` }
+        : { ok: true, msg: "Correct." };
+    }
+    if (task.type === "expression") {
+      return checkExpressionCore(taskState.answers[idx], task.vars, targetValues(task), task);
+    }
+    if (task.type === "build") {
+      const gates = taskState.gates[idx] || [];
+      const allowed = Array.isArray(task.allowedGates) ? task.allowedGates : ["AND", "OR", "NOT"];
+      if (!gates.length) return { ok: false, msg: "Add at least one gate." };
+      if (Number.isFinite(task.maxGates) && gates.length > task.maxGates) return { ok: false, msg: `Too many gates — the limit is ${task.maxGates}.` };
+      for (const gate of gates) {
+        if (!allowed.includes(gate.type)) return { ok: false, msg: `“${gate.type}” is not allowed here. Allowed: ${allowed.join(", ")}.` };
+      }
+      const vars = task.inputs;
+      for (let row = 0; row < task.expected.length; row += 1) {
+        const sources = { ...rowEnv(vars, row) };
+        let output = 0;
+        gates.forEach((gate, gi) => {
+          const resolve = (src) => (src in sources ? sources[src] : 0);
+          output = gateOutput(gate.type, resolve(gate.in1), resolve(gate.in2));
+          sources[`G${gi + 1}`] = output;
+        });
+        if (output !== task.expected[row]) {
+          return { ok: false, msg: `When ${rowLabel(vars, row)} your circuit gives ${output} but should give ${task.expected[row]}.` };
+        }
+      }
+      return { ok: true, msg: "Correct — your circuit passes every row." };
+    }
+    if (task.type === "kmap") {
+      const groups = (taskState.kmap[idx]?.groups || []).filter((g) => g.length);
+      if (!groups.length) return { ok: false, msg: "Circle at least one group of cells first." };
+      const allowedCells = new Set([...(task.ones || []), ...(task.dontCares || [])]);
+      const valid = kmapValidRectangles(task);
+      for (const group of groups) {
+        if (!valid.has(group.slice().sort((a, b) => a - b).join(","))) {
+          return { ok: false, msg: "Each group must be a rectangle of 1, 2, 4, 8 or 16 cells. Wrap-around edges are allowed." };
+        }
+        const bad = group.find((cell) => !allowedCells.has(cell));
+        if (bad !== undefined) return { ok: false, msg: `Cell m${bad} is not a marked cell — groups can only contain 1 or X cells.` };
+      }
+      const covered = new Set(groups.flat());
+      const missing = (task.ones || []).find((cell) => !covered.has(cell));
+      if (missing !== undefined) return { ok: false, msg: `Cell m${missing} is not covered yet.` };
+      if (Number.isFinite(task.minGroups) && groups.length !== task.minGroups) {
+        return { ok: false, msg: groups.length > task.minGroups ? `You used ${groups.length} groups — the simplest answer needs ${task.minGroups}. Make the groups bigger.` : `Use exactly ${task.minGroups} group(s).` };
+      }
+      const want = evaluateExpressionString(task.answer, task.vars).values;
+      return checkExpressionCore(taskState.answers[idx], task.vars, want, null);
+    }
+    return { ok: false, msg: "This task type is not supported yet." };
+  }
+
+  function rerenderPreservingScroll() {
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  }
+
+  async function checkTask(idx) {
     const route = routeInfo();
     const course = courseById(route.pathId);
     const node = course?.lessons?.find((lesson) => lesson?.id === route.nodeId);
-    const answerField = root.querySelector("#lesson-editor");
-    const output = root.querySelector("#workspace-output");
-    if (!course || !node?.exercise || !answerField || !output) return;
-    if (!answerMatches(node.exercise, answerField.value)) {
-      output.textContent = answerField.value.trim()
-        ? "Not quite yet. Check the reading or use the hint, then try again."
-        : "Enter an answer before checking it.";
-      output.classList.add("is-incorrect");
-      output.classList.remove("is-correct");
-      return;
+    const tasks = Array.isArray(node?.tasks) ? node.tasks : [];
+    const task = tasks[idx];
+    if (!course || !node || !task || !taskState || taskState.correct[idx]) return;
+    const result = checkTaskResult(task, idx);
+    taskState.feedback[idx] = { msg: result.msg, ok: result.ok };
+    if (result.ok) {
+      taskState.correct[idx] = true;
+      const correctCount = tasks.filter((_, i) => taskState.correct[i]).length;
+      const needed = Math.ceil(tasks.length * 0.7);
+      if (correctCount >= needed && !progress.completedLessons.includes(lessonKey(course, node))) {
+        await completeNode(course, node);
+      }
     }
-
-    output.textContent = "Correct. Saving your lesson progress…";
-    output.classList.add("is-correct");
-    output.classList.remove("is-incorrect");
-    const saved = await completeNode(course, node);
-    if (saved || progress.completedLessons.includes(lessonKey(course, node))) {
-      render();
-      return;
-    }
-    output.textContent = "Your answer is correct, but lesson progress could not be saved. Please try again.";
-    output.classList.remove("is-correct");
-    output.classList.add("is-incorrect");
+    render();
   }
+
 
   function saveProgress() {
     try {
@@ -845,7 +1276,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <section class="continue-section">
           <div class="section-heading"><div><p class="eyebrow">Continue where you left off</p><h2>${next ? escapeHtml(next.title) : "Available lessons complete"}</h2></div></div>
           <article class="continue-card">
-            <div><span class="course-topic">${escapeHtml(courseTrackLabel(path.track))}</span><h3>${escapeHtml(path.title || "Digital Logic")}</h3><p>${next ? escapeHtml(next.description || "Lesson details will be added soon.") : "The lesson outline will appear here when the course material is ready."}</p><div class="progress-label"><span>${(Array.isArray(path.lessons) ? path.lessons : []).filter((lesson) => progress.completedLessons.includes(lessonKey(path, lesson))).length} of ${escapeHtml(courseValue(path.lessonCount))} lessons</span><span>${percent}%</span></div><div class="progress-track large" role="progressbar" aria-label="Digital Logic course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div></div>
+            <div><span class="course-topic">${escapeHtml(courseTrackLabel(path.track))}</span><h3>${escapeHtml(path.title || "Digital Logic")}</h3><p>${next ? escapeHtml(next.description || "Lesson details will be added soon.") : "The lesson outline will appear here when the course material is ready."}</p><div class="progress-label"><span>${(Array.isArray(path.lessons) ? path.lessons : []).filter((lesson) => progress.completedLessons.includes(lessonKey(path, lesson))).length} of ${(Array.isArray(path.lessons) ? path.lessons : []).filter((lesson) => lesson.status === "available").length} available lessons</span><span>${percent}%</span></div><div class="progress-track large" role="progressbar" aria-label="Digital Logic course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div></div>
             <a class="button button-primary" href="${next ? `#/lesson/${path.id}/${next.id}` : `#/paths/${path.id}`}">${next ? "Continue lesson" : "View path"} <span aria-hidden="true">→</span></a>
           </article>
         </section>
@@ -945,33 +1376,97 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       return;
     }
 
-    if (action === "run-answer") {
-      const field = root.querySelector("#lesson-editor");
-      const output = root.querySelector("#workspace-output");
-      if (field && output) {
-        const route = routeInfo();
-        const exercise = courseById(route.pathId)?.lessons?.find((lesson) => lesson?.id === route.nodeId)?.exercise;
-        const hasAnswer = Boolean(field.value.trim());
-        const isCorrect = hasAnswer && answerMatches(exercise, field.value);
-        output.textContent = hasAnswer
-          ? isCorrect
-            ? "Output: correct. Select Check answer to complete the lesson."
-            : "Output: not quite. Review the reading or use the hint, then try again."
-          : "Output: enter an answer first.";
-        output.classList.toggle("is-correct", isCorrect);
-        output.classList.toggle("is-incorrect", !isCorrect);
-      }
+    if (action === "check-task") {
+      void checkTask(Number(button.dataset.task));
       return;
     }
 
-    if (action === "check-answer") {
-      button.disabled = true;
-      void checkLessonAnswer().catch((error) => {
-        showNotice(`Lesson progress could not be saved: ${authErrorMessage(error)}`, true);
-      }).finally(() => {
-        const checkButton = root.querySelector('[data-action="check-answer"]');
-        if (checkButton) checkButton.disabled = false;
+    if (action === "truth-cell") {
+      const idx = Number(button.dataset.task);
+      const row = Number(button.dataset.row);
+      if (!taskState || taskState.correct[idx] || !taskState.truth[idx]) return;
+      const next = taskState.truth[idx][row] === 1 ? 0 : 1;
+      taskState.truth[idx][row] = next;
+      taskState.wrongRows[idx] = (taskState.wrongRows[idx] || []).filter((r) => r !== row);
+      button.textContent = String(next);
+      button.classList.add("filled");
+      button.closest("tr")?.classList.remove("is-wrong-row");
+      return;
+    }
+
+    if (action === "add-gate") {
+      const idx = Number(button.dataset.task);
+      if (!taskState?.gates[idx]) return;
+      const route = routeInfo();
+      const task = courseById(route.pathId)?.lessons?.find((l) => l?.id === route.nodeId)?.tasks?.[idx];
+      const maxGates = Number.isFinite(task?.maxGates) ? task.maxGates : 99;
+      if (taskState.gates[idx].length >= maxGates) return;
+      const allowed = Array.isArray(task?.allowedGates) && task.allowedGates.length ? task.allowedGates : ["AND", "OR", "NOT"];
+      taskState.gates[idx].push({ type: allowed[0], in1: task?.inputs?.[0] || "A", in2: task?.inputs?.[1] || task?.inputs?.[0] || "A" });
+      rerenderPreservingScroll();
+      return;
+    }
+
+    if (action === "remove-gate") {
+      const idx = Number(button.dataset.task);
+      const gi = Number(button.dataset.gate);
+      const gates = taskState?.gates[idx];
+      if (!gates || gates.length <= 1) return;
+      gates.splice(gi, 1);
+      const route = routeInfo();
+      const task = courseById(route.pathId)?.lessons?.find((l) => l?.id === route.nodeId)?.tasks?.[idx];
+      const fallback = task?.inputs?.[0] || "A";
+      gates.forEach((gate, j) => {
+        ["in1", "in2"].forEach((field) => {
+          const match = /^G(\d+)$/.exec(gate[field] || "");
+          if (!match) return;
+          const ref = Number(match[1]) - 1;
+          if (ref === gi) gate[field] = fallback;
+          else if (ref > gi) gate[field] = `G${ref}`;
+          else if (ref >= j) gate[field] = fallback;
+        });
       });
+      rerenderPreservingScroll();
+      return;
+    }
+
+    if (action === "kmap-cell") {
+      const idx = Number(button.dataset.task);
+      const cell = Number(button.dataset.cell);
+      const state = taskState?.kmap[idx];
+      if (!state || taskState.correct[idx]) return;
+      if (!state.groups.length) state.groups.push([]);
+      const current = state.groups[state.groups.length - 1];
+      const at = current.indexOf(cell);
+      if (at >= 0) current.splice(at, 1);
+      else current.push(cell);
+      rerenderPreservingScroll();
+      return;
+    }
+
+    if (action === "kmap-new-group") {
+      const idx = Number(button.dataset.task);
+      const state = taskState?.kmap[idx];
+      if (!state) return;
+      if (state.groups.length && state.groups[state.groups.length - 1].length) state.groups.push([]);
+      rerenderPreservingScroll();
+      return;
+    }
+
+    if (action === "kmap-undo-group") {
+      const idx = Number(button.dataset.task);
+      const state = taskState?.kmap[idx];
+      if (!state) return;
+      if (state.groups.length > 1) state.groups.pop();
+      else state.groups = [[]];
+      rerenderPreservingScroll();
+      return;
+    }
+
+    if (action === "kmap-clear") {
+      const idx = Number(button.dataset.task);
+      if (taskState?.kmap[idx]) taskState.kmap[idx].groups = [[]];
+      rerenderPreservingScroll();
       return;
     }
 
@@ -999,8 +1494,44 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   });
 
   root.addEventListener("input", (event) => {
-    if (event.target.id === "lesson-editor") editorText = event.target.value;
+    const taskInput = event.target.closest("[data-task-input]");
+    if (taskInput && taskState) taskState.answers[Number(taskInput.dataset.taskInput)] = taskInput.value;
   });
+
+  root.addEventListener("change", (event) => {
+    const radio = event.target.closest("[data-task-radio]");
+    if (radio && taskState) {
+      taskState.answers[Number(radio.dataset.taskRadio)] = Number(radio.value);
+      return;
+    }
+    const gateSelect = event.target.closest("[data-gate-select]");
+    if (gateSelect && taskState) {
+      const [taskIdx, gateIdx, field] = gateSelect.dataset.gateSelect.split(":");
+      const gate = taskState.gates[Number(taskIdx)]?.[Number(gateIdx)];
+      if (gate) {
+        gate[field] = gateSelect.value;
+        if (field === "type") rerenderPreservingScroll();
+      }
+    }
+  });
+
+  const themeToggle = document.querySelector("#theme-toggle");
+  function syncThemeToggle() {
+    if (!themeToggle) return;
+    const dark = document.documentElement.dataset.theme === "dark";
+    themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    themeToggle.setAttribute("aria-pressed", String(dark));
+    themeToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  themeToggle?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("substrate-theme", next); } catch { /* theme applies for this visit only */ }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", next === "dark" ? "#161617" : "#f5f5f7");
+    syncThemeToggle();
+  });
+  syncThemeToggle();
 
   window.addEventListener("hashchange", render);
   render();
