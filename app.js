@@ -461,104 +461,35 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     return `${course.id}:${lesson.id}`;
   }
 
-  function bannerStars(offset) {
-    const pts = [[18, 22], [52, 48], [86, 16], [120, 40], [152, 24], [184, 52], [220, 20], [252, 44], [286, 26], [318, 48], [44, 66], [232, 70], [296, 76], [104, 72], [164, 62]];
-    return pts.map(([x, y], i) => `<rect x="${x + offset}" y="${y}" width="4" height="4" fill="#ffffff" opacity="${i % 3 === 0 ? "0.95" : "0.55"}"/>`).join("");
-  }
-
-  function bannerGround(y, color, color2, color3) {
-    return `<g>
-      <rect x="0" y="${y}" width="320" height="${104 - y + 8}" fill="${color}"/>
-      <rect x="0" y="${y + 10}" width="320" height="8" fill="${color2}"/>
-      <rect x="0" y="${y + 26}" width="320" height="6" fill="${color3}" opacity="0.8"/>
-      <rect x="16" y="${y + 6}" width="28" height="6" fill="${color2}"/><rect x="120" y="${y + 14}" width="36" height="6" fill="${color2}"/><rect x="248" y="${y + 4}" width="30" height="6" fill="${color2}"/>
-    </g>`;
-  }
-
-  function bannerMountains(seed, palette) {
-    const p = palette;
-    const base = 72;
-    const jag = (off, h1, h2, h3) => [
-      [0, base], [28, base - h2], [56, base], [84, base - h1], [112, base], [140, base - h3], [168, base],
-      [196, base - h2], [224, base], [252, base - h1], [280, base], [308, base - h3], [320, base],
-    ].map(([x, y]) => `${x + off},${y}`).join(" ");
-    return `<polygon points="${jag(seed, 26, 14, 20)}" fill="${p.far}" opacity="0.75"/><polygon points="${jag(seed + 16, 38, 22, 30)}" fill="${p.near}"/>`;
-  }
-
-  function courseBanner(id) {
-    const S = (inner) => `<svg class="course-banner-svg" viewBox="0 0 320 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
-    if (id === "python") {
-      return S(`
-        <rect width="320" height="104" fill="#79c7f2"/>
-        <rect x="0" y="34" width="320" height="14" fill="#bfe9ff"/><rect x="0" y="52" width="320" height="10" fill="#9ad8f7"/>
-        <circle cx="282" cy="18" r="11" fill="#fff3a6"/><rect x="20" y="10" width="44" height="10" fill="#ffffff"/><rect x="30" y="18" width="24" height="8" fill="#ffffff"/>
-        <rect x="196" y="8" width="52" height="10" fill="#ffffff"/><rect x="206" y="16" width="32" height="8" fill="#ffffff"/>
-        ${bannerGround(64, "#3fae5a", "#55c873", "#2f8f49")}
-        <rect x="36" y="40" width="8" height="26" fill="#8a5a33"/><circle cx="40" cy="34" r="14" fill="#2f8f49"/><circle cx="28" cy="42" r="9" fill="#55c873"/><circle cx="52" cy="42" r="9" fill="#55c873"/>
-        <rect x="120" y="46" width="7" height="20" fill="#8a5a33"/><circle cx="124" cy="41" r="11" fill="#2f8f49"/>
-        <rect x="268" y="44" width="8" height="22" fill="#8a5a33"/><circle cx="272" cy="38" r="12" fill="#2f8f49"/>
-        <rect x="176" y="74" width="10" height="16" fill="#e86a8a"/><rect x="172" y="70" width="18" height="8" fill="#f28ba8"/>
-        <rect x="84" y="82" width="8" height="12" fill="#f2b84b"/><rect x="222" y="86" width="16" height="8" fill="#ffffff"/>
-        <g transform="translate(150 50)"><path d="M18 0 C30 -6 42 0 44 10 C50 8 56 14 52 20 C48 26 40 24 36 20 L22 20 C14 20 10 12 12 6 C13 2 15 0 18 0 Z" fill="#3776ab"/><circle cx="34" cy="8" r="3" fill="#fff"/><path d="M20 28 C32 22 44 28 46 38 C52 36 58 42 54 48 C50 54 42 52 38 48 L24 48 C16 48 12 40 14 34 C15 30 17 28 20 28 Z" fill="#ffd43b"/><circle cx="36" cy="36" r="3" fill="#123"/></g>`);
-    }
-    if (id === "cpp") {
-      return S(`
-        <rect width="320" height="104" fill="#1b2a6b"/>
-        ${bannerStars(0)}
-        <rect x="0" y="30" width="320" height="10" fill="#2b4390"/><rect x="0" y="44" width="320" height="8" fill="#22376e"/>
-        <circle cx="264" cy="20" r="12" fill="#eef3ff"/><circle cx="259" cy="17" r="3" fill="#b9c8ee"/><circle cx="268" cy="23" r="2" fill="#b9c8ee"/>
-        ${bannerMountains(0, { far: "#3b5bb5", near: "#16235c" })}
-        ${bannerGround(76, "#101b45", "#1c2f6e", "#0b1433")}
-        <polygon points="40,78 74,44 108,78" fill="#2b4390"/><polygon points="196,80 238,36 280,80" fill="#33489c"/>
-        <rect x="140" y="56" width="64" height="30" rx="4" fill="#0d1a4a" stroke="#5b7fe0" stroke-width="3"/>
-        <text x="172" y="78" fill="#a9c6ff" font-family="ui-monospace, monospace" font-size="17" font-weight="700" text-anchor="middle">C++</text>
-        <rect x="52" y="88" width="10" height="10" fill="#7ee0ff"/><rect x="262" y="92" width="10" height="10" fill="#7ee0ff"/>`);
-    }
-    if (id === "data-structures") {
-      return S(`
-        <rect width="320" height="104" fill="#5b4db8"/>
-        <rect width="320" height="104" fill="#7c6ee0"/>
-        <rect x="0" y="0" width="160" height="104" fill="#6558c9"/>
-        <rect x="24" y="8" width="20" height="88" fill="#7c6ee0"/><rect x="276" y="8" width="20" height="88" fill="#7c6ee0"/>
-        <rect x="24" y="8" width="272" height="12" fill="#8b7fe8"/><rect x="24" y="84" width="272" height="12" fill="#8b7fe8"/>
-        ${bannerStars(8)}
-        <g fill="none" stroke="#b9aef5" stroke-width="3"><path d="M70 52h54M196 52h54M124 52v-16M128 68v16"/></g>
-        <circle cx="70" cy="52" r="13" fill="#cabffa" stroke="#3d2f8f" stroke-width="3"/><circle cx="128" cy="52" r="13" fill="#e6e1ff" stroke="#3d2f8f" stroke-width="3"/><circle cx="262" cy="52" r="13" fill="#cabffa" stroke="#3d2f8f" stroke-width="3"/>
-        <circle cx="126" cy="36" r="9" fill="#ffffff" stroke="#8b7fe8" stroke-width="2"/><circle cx="126" cy="68" r="9" fill="#ffffff" stroke="#8b7fe8" stroke-width="2"/><circle cx="196" cy="36" r="9" fill="#ffffff" stroke="#8b7fe8" stroke-width="2"/><circle cx="196" cy="68" r="9" fill="#ffffff" stroke="#8b7fe8" stroke-width="2"/>
-        <path d="M120 30l6-6 6 6" fill="none" stroke="#3d2f8f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
-    }
-    if (id === "digital-logic") {
-      return S(`
-        <rect width="320" height="104" fill="#0b3b36"/>
-        <rect x="0" y="0" width="320" height="104" fill="#0e4a43"/>
-        <rect x="0" y="62" width="320" height="42" fill="#08302b"/>
-        <g stroke="#2dd4bf" stroke-width="3" fill="none"><path d="M36 78h52M36 92h38M124 78h52M124 92h38M212 78h52M212 92h38"/></g>
-        <path d="M88 62h14a14 14 0 0 1 0 28H88z" fill="#99f6e4" stroke="#14b8a6" stroke-width="3"/>
-        <path d="M176 62h14a14 14 0 0 1 0 28h-14z" fill="#5eead4" stroke="#14b8a6" stroke-width="3"/>
-        <circle cx="268" cy="76" r="14" fill="#ccfbf1" stroke="#14b8a6" stroke-width="3"/>
-        <circle cx="36" cy="78" r="5" fill="#2dd4bf"/><circle cx="36" cy="92" r="5" fill="#2dd4bf"/><circle cx="264" cy="76" r="5" fill="#0b3b36"/>
-        <rect x="120" y="14" width="80" height="12" fill="#134e4a"/><rect x="132" y="22" width="56" height="8" fill="#134e4a"/>
-        <rect x="40" y="20" width="8" height="8" fill="#5eead4"/><rect x="272" y="30" width="8" height="8" fill="#5eead4"/>
-        <path d="M60 48h44M60 56h28M60 64h20" stroke="#115e59" stroke-width="5" stroke-linecap="round"/>`);
-    }
-    // github default
-    return S(`
-      <rect width="320" height="104" fill="#0d1117"/>
-      <rect width="320" height="104" fill="#161b22"/>
-      <circle cx="252" cy="20" r="3" fill="#58a6ff"/><circle cx="288" cy="44" r="2" fill="#58a6ff"/>
-      <rect x="0" y="88" width="320" height="16" fill="#0d1117"/>
-      <g fill="none" stroke="#58a6ff" stroke-width="3"><path d="M36 34h56M36 52h40M228 34h56M228 52h40"/></g>
-      <circle cx="36" cy="34" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/><circle cx="92" cy="34" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/>
-      <circle cx="36" cy="52" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/><circle cx="76" cy="52" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/>
-      <circle cx="228" cy="34" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/><circle cx="284" cy="34" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/>
-      <circle cx="228" cy="52" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/><circle cx="268" cy="52" r="8" fill="#0d1117" stroke="#58a6ff" stroke-width="3"/>
-      <rect x="126" y="18" width="68" height="68" rx="10" fill="#010409" stroke="#30363d" stroke-width="2"/>
-      <g transform="translate(160 52) scale(1.7) translate(-12 -12)"><path fill="#ffffff" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></g>`);
-  }
-
   function courseArtwork(courseId) {
+    const artwork = {
+      python: `<svg class="course-brand-icon" viewBox="0.21 -0.077 110 110" aria-hidden="true"><linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="63.8159" y1="56.6829" x2="118.4934" y2="1.8225" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#387EB8"/> <stop offset="1" style="stop-color:#366994"/></linearGradient><path fill="url(#SVGID_1_)" d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z M40.273,8.392c2.662,0,4.813,2.15,4.813,4.813 c0,2.661-2.151,4.813-4.813,4.813s-4.813-2.151-4.813-4.813C35.46,10.542,37.611,8.392,40.273,8.392z"/><linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="97.0444" y1="21.6321" x2="155.6665" y2="-34.5308" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#FFE052"/> <stop offset="1" style="stop-color:#FFC331"/></linearGradient><path fill="url(#SVGID_2_)" d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z M70.148,101.454c-2.662,0-4.813-2.151-4.813-4.813 s2.15-4.813,4.813-4.813c2.661,0,4.813,2.151,4.813,4.813S72.809,101.454,70.148,101.454z"/></svg>`,
+      cpp: `<svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#00599C"><title>C++</title><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></svg>`,
+      github: `<span class="course-icon-tile"><svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>`,
+      "data-structures": `
+        <svg viewBox="0 0 320 108" aria-hidden="true">
+          <path d="M84 55h68m16 0h68M118 33v44m84-44v44m-42-22V30" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>
+          <path d="m156 34 8-8 8 8" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="84" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="160" cy="55" r="12" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="236" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="118" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="118" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="202" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="202" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+        </svg>`,
+      "digital-logic": `
+        <svg viewBox="0 0 320 108" aria-hidden="true">
+          <path d="M42 36h48m-48 36h48m76-36h49m-49 36h49m48-36h36m-36 36h36" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M90 23h21a25 25 0 0 1 0 50H90Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+          <path d="M166 23h21a25 25 0 0 1 0 50h-21Z" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
+          <circle cx="266" cy="54" r="13" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+          <circle cx="42" cy="36" r="4" fill="#0f766e"/><circle cx="42" cy="72" r="4" fill="#0f766e"/>
+        </svg>`,
+    };
     const safeId = typeof courseId === "string" ? courseId : "course";
-    return `<div class="course-banner course-banner-${escapeHtml(safeId)}">${courseBanner(safeId)}</div>`;
+    const content = artwork[safeId] || "";
+    return `<div class="course-art course-art-${escapeHtml(safeId)}">${content}</div>`;
   }
 
   function courseCard(course) {
@@ -569,29 +500,27 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     const startText = available ? (percent ? "Continue" : "View path") : "Coming soon";
     const title = typeof course.title === "string" && course.title ? course.title : "Course details coming soon";
     const courseNumber = Math.max(1, courses.indexOf(course) + 1);
-    const level = (course.level || "Beginner").toUpperCase();
-    const levelBars = [3, 6, 9, 12].filter((h) => (level.includes("ADVANCED") ? h <= 12 : level.includes("INTERMEDIATE") ? h <= 9 : h <= 6)).map((h) => `<span style="height:${h}px"></span>`).join("");
-    const footerLeft = `<span class="course-level-pill"><span class="level-bars" aria-hidden="true">${levelBars}</span>${escapeHtml(level)}</span>`;
-    const footerRight = percent !== null
-      ? (percent >= 100
-        ? '<span class="course-done"><span class="done-check" aria-hidden="true">✓</span>' + percent + '%</span>'
-        : (available ? '' : ''))
-      : "";
-    const footer = `<div class="course-card-footer">${footerLeft}${footerRight}</div>`;
+    const hours = typeof course.totalHours === "number" ? `${course.totalHours} hours` : "Hours to be announced";
     return `
-      <article class="course-card journey-card codedex-card ${available ? "course-available" : ""}">
+      <article class="course-card journey-card ${available ? "course-available" : ""}">
         ${courseArtwork(course.id)}
-        <div class="codedex-card-copy journey-card-copy">
-          <div class="course-card-kicker codedex-kicker"><span>Course ${courseNumber}</span>${available ? "" : '<span class="badge badge-soon">Coming soon</span>'}</div>
+        <div class="journey-card-copy">
+          <div class="course-card-kicker"><span>Course ${courseNumber}</span><span class="badge ${available ? "badge-live" : "badge-soon"}">${available ? "Available" : "Coming soon"}</span></div>
           <h3>${escapeHtml(title)}</h3>
-          <p class="codedex-desc">${escapeHtml(course.description || "Course details will be added soon.")}</p>
-          ${footer}
+          <p>${escapeHtml(course.description || "Course details will be added soon.")}</p>
+          <div class="course-badges">
+            <span class="badge badge-level">${escapeHtml(course.level || "Level to be announced")}</span>
+            ${course.certificate ? '<span class="badge badge-certificate">Certificate</span>' : ""}
+            <span class="badge badge-hours">${escapeHtml(hours)}</span>
+          </div>
+          ${percent === null ? "" : `<div class="course-progress"><div class="progress-label"><span>Progress</span><span>${percent}%</span></div><div class="progress-track" role="progressbar" aria-label="${escapeHtml(title)} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div></div>`}
           ${available
-            ? `<a class="text-link codedex-open" href="${href}">${startText} <span aria-hidden="true">→</span></a>`
-            : ""}
+            ? `<a class="button button-primary button-card" href="${href}">${startText}<span aria-hidden="true">→</span></a>`
+            : `<button class="button button-secondary button-card" type="button" disabled>${startText}</button>`}
         </div>
       </article>`;
   }
+
   function heroArtwork() {
     return `
       <svg viewBox="0 0 640 440" role="img" aria-labelledby="hero-art-title">
