@@ -103,6 +103,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     storageNotice.hidden = !message;
     storageNotice.textContent = message;
     storageNotice.classList.toggle("notice-error", isError);
+    storageNotice.dataset.kind = isError ? "error" : "warn";
   }
 
   function authErrorMessage(error) {
@@ -200,18 +201,18 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       profileAvatar.href = "#/dashboard";
       profileAvatar.setAttribute("aria-label", `Dashboard for ${name}`);
       profileAvatar.textContent = initials;
+      profileAvatar.classList.remove("is-hidden");
       profileAvatar.classList.add("has-initial");
       authActions.innerHTML = '<button class="nav-logout" type="button" data-auth-action="logout">Log out</button>';
     } else if (!supabase) {
-      profileAvatar.href = "#/dashboard";
-      profileAvatar.setAttribute("aria-label", "Open your local demo dashboard");
-      profileAvatar.textContent = "D";
-      profileAvatar.classList.add("has-initial");
-      authActions.innerHTML = '<span class="demo-mode-label">Local demo</span><a class="login-link" href="#/login">Log in</a><a class="nav-cta" href="#/signup">Sign up</a>';
+      profileAvatar.classList.add("is-hidden");
+      profileAvatar.removeAttribute("aria-label");
+      authActions.innerHTML = '<a class="login-link" href="#/login">Log in</a><a class="nav-cta" href="#/signup">Sign up</a>';
     } else {
       profileAvatar.href = "#/login";
       profileAvatar.setAttribute("aria-label", "Log in or create an account");
       profileAvatar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.5 20c.4-3.5 2.8-5.3 6.5-5.3s6.1 1.8 6.5 5.3"></path></svg>';
+      profileAvatar.classList.add("is-hidden");
       profileAvatar.classList.remove("has-initial");
       authActions.innerHTML = '<a class="login-link" href="#/login">Log in</a><a class="nav-cta" href="#/signup">Sign up</a>';
     }
@@ -347,7 +348,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   async function initializeAuth() {
     if (!supabase) {
       authReady = true;
-      showNotice("Local demo mode: lessons and progress are saved on this device. Configure Supabase to enable accounts and synced progress.");
+      console.info("[Substrate] Local demo mode: lessons and progress are saved on this device. Configure Supabase to enable accounts and synced progress.");
       updateAuthNav();
       render();
       return;
@@ -555,31 +556,66 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   function renderHome() {
     const tracks = [
       { id: "CS", title: "Computer Science", note: "From first programs to how computers think." },
-      { id: "ECE", title: "Electronics & ECE", note: "Explore logic gates, circuits, and how computers think." },
+      { id: "ECE", title: "Electronics & ECE", note: "Logic gates, circuits, and the ideas underneath." },
     ];
+    const digitalLogic = courseById("digital-logic");
+    const nextLesson = digitalLogic ? currentNode(digitalLogic) : null;
+    const availableCount = digitalLogic
+      ? (Array.isArray(digitalLogic.lessons) ? digitalLogic.lessons : []).filter((l) => l && l.status === "available").length
+      : 0;
     return `
-      <section class="hero-banner page-width">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Learn by making</p>
-          <h1>Learn to code and build <span class="gradient-text">real things</span></h1>
-          <p class="hero-description">Friendly, hands-on lessons that take you from your first line of code to circuits that actually work. No experience needed.</p>
-          <a class="button button-primary hero-cta" href="#/paths/digital-logic">Start learning free <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="hero-illustration" aria-hidden="true">${heroArtwork()}</div>
+      <section class="statement page-width">
+        <p class="manual-note">Substrate — a manual for making things</p>
+        <h1>Learn to code and build <em>real things</em></h1>
+        <p class="statement-lede">Short lessons, worked examples, and exercises you check against the truth — not against a teacher’s mood. Start today with binary numbers; end with a working circuit.</p>
+        <p class="statement-cta"><a class="button button-primary" href="#/paths/digital-logic">Start with Digital Logic</a> <a class="text-link" href="#/catalog">All courses</a></p>
       </section>
-      <section class="journey-section page-width" aria-labelledby="journey-heading">
-        <div class="journey-section-heading">
-          <div><p class="eyebrow">Pick a path, make it yours</p><h2 id="journey-heading">Learning Journeys</h2></div>
-          <a class="text-link" href="#/catalog">Browse all courses <span aria-hidden="true">→</span></a>
+      <section class="paper-section page-width" aria-labelledby="paths-heading">
+        <div class="paper-two-col">
+          <div>
+            <h2 id="paths-heading">Two tracks, one toolbox</h2>
+            <p class="paper-note">Code and circuits are the same discipline seen from two ends. Pick a track; the other track’s courses stay open to you.</p>
+            ${tracks.map((track) => {
+              const trackCourses = courses.filter((course) => course.track === track.id);
+              if (!trackCourses.length) return "";
+              return `<section class="paper-aside-block" aria-labelledby="track-${track.id}">
+                <h3 id="track-${track.id}">${track.title}</h3>
+                <p>${track.note}</p>
+                <p class="paper-meta">${trackCourses.length} courses · ${trackCourses.filter((c) => c.status === "available").length} available now</p>
+              </section>`;
+            }).join("")}
+          </div>
+          <aside class="paper-aside" aria-label="Where to begin">
+            <p class="aside-label">Begin here</p>
+            ${digitalLogic ? `
+              <p class="aside-title">${escapeHtml(digitalLogic.title || "Digital Logic")}</p>
+              <p>${escapeHtml(digitalLogic.description || "")}</p>
+              <p class="paper-meta">${escapeHtml(courseValue(digitalLogic.lessonCount))} lessons · ${availableCount} available · ${escapeHtml(courseValue(digitalLogic.totalHours))} hrs</p>
+              ${nextLesson ? `<p><a class="button button-primary" href="#/lesson/${digitalLogic.id}/${nextLesson.id}">First lesson: ${escapeHtml(nextLesson.title || "")}</a></p>` : ""}
+            ` : ""}
+            <p class="paper-meta">Free. No account needed for the first lessons.</p>
+          </aside>
         </div>
-        ${tracks.map((track) => {
-          const trackCourses = courses.filter((course) => course.track === track.id);
-          if (!trackCourses.length) return "";
-          return `<section class="journey-row" aria-labelledby="journey-${track.id}">
-            <div class="journey-row-heading"><div><h3 id="journey-${track.id}">${track.title}</h3><p>${track.note}</p></div><a class="text-link" href="#/catalog">${trackCourses.length} courses <span aria-hidden="true">→</span></a></div>
-            <div class="journey-carousel" role="region" aria-label="${track.title} courses">${trackCourses.map(courseCard).join("")}</div>
-          </section>`;
-        }).join("")}
+      </section>
+      <section class="paper-section page-width" aria-labelledby="catalogue-heading">
+        <h2 id="catalogue-heading">The catalogue</h2>
+        <p class="paper-note">Numbered, as listed in the manual. Select a number to open the course.</p>
+        <ol class="manual-list">
+          ${courses.map((course, idx) => {
+            const percent = courseProgress(course);
+            const available = course.status === "available";
+            const meta = `${courseValue(course.lessonCount)} lessons · ${courseValue(course.totalHours)} hrs · ${escapeHtml(course.level || "Level to be announced")}`;
+            return `<li class="manual-item">
+              <span class="manual-num">${String(idx + 1).padStart(2, "0")}</span>
+              <span class="manual-main">
+                ${available ? `<a class="manual-title" href="#/paths/${course.id}">${escapeHtml(course.title || "Course")}</a>` : `<span class="manual-title is-soon">${escapeHtml(course.title || "Course")}</span>`}
+                <span class="manual-desc">${escapeHtml(course.description || "Course details will be added soon.")}</span>
+                ${percent !== null && percent > 0 ? `<span class="manual-bar" role="progressbar" aria-label="${escapeHtml(course.title || "Course")} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></span><span class="manual-meta">${meta} · ${percent}% complete</span>` : `<span class="manual-meta">${meta}${available ? "" : " · coming soon"}</span>`}
+              </span>
+              ${available ? `<a class="manual-open" href="#/paths/${course.id}" aria-label="Open ${escapeHtml(course.title || "course")}">Open</a>` : ""}
+            </li>`;
+          }).join("")}
+        </ol>
       </section>`;
   }
 
@@ -594,7 +630,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       : courses.filter((course) => typeof course.track === "string" && course.track.toLowerCase() === selectedFilter);
     return `
       <section class="page-width page-section">
-        <div class="page-heading"><div><p class="eyebrow">Courses</p><h1>Find your next thing to build.</h1><p>Browse practical courses across computer science and electronics.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
+        <div class="page-heading"><div><p class="eyebrow">Courses</p><h1>The catalogue</h1><p>Five courses, numbered. Open one to see its lessons.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
         <div class="filter-row" role="group" aria-label="Filter courses">
           ${filters.map((filter) => `<button class="filter-chip ${selectedFilter === filter.id ? "active" : ""}" type="button" data-action="filter" data-filter="${filter.id}" aria-pressed="${selectedFilter === filter.id}">${filter.label}</button>`).join("")}
         </div>
@@ -1528,7 +1564,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("substrate-theme", next); } catch { /* theme applies for this visit only */ }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", next === "dark" ? "#161617" : "#f5f5f7");
+    if (meta) meta.setAttribute("content", next === "dark" ? "#101418" : "#F6F3EC");
     syncThemeToggle();
   });
   syncThemeToggle();
