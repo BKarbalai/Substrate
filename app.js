@@ -234,12 +234,12 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       const message = supabaseConfigurationError
         ? `Supabase configuration is invalid: ${supabaseConfigurationError}`
         : "Authentication is not configured yet. Add your Supabase project URL and publishable anon key to the local .env file, then restart the app.";
-      return `<section class="page-width page-section auth-page"><div class="auth-card"><p class="eyebrow">Account</p><h1>${title}</h1><p>${intro}</p><p class="auth-setup-notice" role="status">${escapeHtml(message)}</p></div></section>`;
+      return `<section class="page-width page-section auth-page"><div class="auth-card"><h1>${title}</h1><p>${intro}</p><p class="auth-setup-notice" role="status">${escapeHtml(message)}</p></div></section>`;
     }
     return `
       <section class="page-width page-section auth-page">
         <div class="auth-card">
-          <p class="eyebrow">Substrate account</p>
+          
           <h1>${title}</h1>
           <p class="auth-intro">${intro}</p>
           <form class="auth-form" data-auth-form="${page}" novalidate>
@@ -516,7 +516,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
           </div>
           ${percent === null ? "" : `<div class="course-progress"><div class="progress-label"><span>Progress</span><span>${percent}%</span></div><div class="progress-track" role="progressbar" aria-label="${escapeHtml(title)} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div></div>`}
           ${available
-            ? `<a class="button button-primary button-card" href="${href}">${startText}<span aria-hidden="true">→</span></a>`
+            ? `<a class="button button-primary button-card" href="${href}">${startText}</a>`
             : `<button class="button button-secondary button-card" type="button" disabled>${startText}</button>`}
         </div>
       </article>`;
@@ -565,8 +565,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       : 0;
     return `
       <section class="statement page-width">
-        <p class="manual-note">Substrate — a manual for making things</p>
-        <h1>Learn to code and build <em>real things</em></h1>
+        <h1>Learn to code and build real things</h1>
         <p class="statement-lede">Short lessons, worked examples, and exercises you check against the truth — not against a teacher’s mood. Start today with binary numbers; end with a working circuit.</p>
         <p class="statement-cta"><a class="button button-primary" href="#/paths/digital-logic">Start with Digital Logic</a> <a class="text-link" href="#/catalog">All courses</a></p>
       </section>
@@ -581,7 +580,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
               return `<section class="paper-aside-block" aria-labelledby="track-${track.id}">
                 <h3 id="track-${track.id}">${track.title}</h3>
                 <p>${track.note}</p>
-                <p class="paper-meta">${trackCourses.length} courses · ${trackCourses.filter((c) => c.status === "available").length} available now</p>
+                <p class="paper-meta">${trackCourses.length} courses, ${trackCourses.filter((c) => c.status === "available").length} available now</p>
               </section>`;
             }).join("")}
           </div>
@@ -590,7 +589,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
             ${digitalLogic ? `
               <p class="aside-title">${escapeHtml(digitalLogic.title || "Digital Logic")}</p>
               <p>${escapeHtml(digitalLogic.description || "")}</p>
-              <p class="paper-meta">${escapeHtml(courseValue(digitalLogic.lessonCount))} lessons · ${availableCount} available · ${escapeHtml(courseValue(digitalLogic.totalHours))} hrs</p>
+              <p class="paper-meta">${escapeHtml(courseValue(digitalLogic.lessonCount))} lessons, ${availableCount} available, ${escapeHtml(courseValue(digitalLogic.totalHours))} hrs</p>
               ${nextLesson ? `<p><a class="button button-primary" href="#/lesson/${digitalLogic.id}/${nextLesson.id}">First lesson: ${escapeHtml(nextLesson.title || "")}</a></p>` : ""}
             ` : ""}
             <p class="paper-meta">Free. No account needed for the first lessons.</p>
@@ -604,13 +603,12 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
           ${courses.map((course, idx) => {
             const percent = courseProgress(course);
             const available = course.status === "available";
-            const meta = `${courseValue(course.lessonCount)} lessons · ${courseValue(course.totalHours)} hrs · ${escapeHtml(course.level || "Level to be announced")}`;
+            const meta = `${courseValue(course.lessonCount)} lessons, ${courseValue(course.totalHours)} hrs, ${escapeHtml(course.level || "Level to be announced")}`;
             return `<li class="manual-item">
-              <span class="manual-num">${String(idx + 1).padStart(2, "0")}</span>
               <span class="manual-main">
                 ${available ? `<a class="manual-title" href="#/paths/${course.id}">${escapeHtml(course.title || "Course")}</a>` : `<span class="manual-title is-soon">${escapeHtml(course.title || "Course")}</span>`}
                 <span class="manual-desc">${escapeHtml(course.description || "Course details will be added soon.")}</span>
-                ${percent !== null && percent > 0 ? `<span class="manual-bar" role="progressbar" aria-label="${escapeHtml(course.title || "Course")} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></span><span class="manual-meta">${meta} · ${percent}% complete</span>` : `<span class="manual-meta">${meta}${available ? "" : " · coming soon"}</span>`}
+                ${percent !== null && percent > 0 ? `<span class="manual-bar" role="progressbar" aria-label="${escapeHtml(course.title || "Course")} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></span><span class="manual-meta">${meta}, ${percent}% complete</span>` : `<span class="manual-meta">${meta}${available ? "" : ", coming soon"}</span>`}
               </span>
               ${available ? `<a class="manual-open" href="#/paths/${course.id}" aria-label="Open ${escapeHtml(course.title || "course")}">Open</a>` : ""}
             </li>`;
@@ -630,7 +628,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       : courses.filter((course) => typeof course.track === "string" && course.track.toLowerCase() === selectedFilter);
     return `
       <section class="page-width page-section">
-        <div class="page-heading"><div><p class="eyebrow">Courses</p><h1>The catalogue</h1><p>Five courses, numbered. Open one to see its lessons.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
+        <div class="page-heading"><div><h1>The catalogue</h1><p>Five courses, numbered. Open one to see its lessons.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
         <div class="filter-row" role="group" aria-label="Filter courses">
           ${filters.map((filter) => `<button class="filter-chip ${selectedFilter === filter.id ? "active" : ""}" type="button" data-action="filter" data-filter="${filter.id}" aria-pressed="${selectedFilter === filter.id}">${filter.label}</button>`).join("")}
         </div>
@@ -654,7 +652,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       <section class="page-width page-section">
         <a class="back-link" href="#/">← Home</a>
         <div class="path-heading">
-          <div><p class="eyebrow">${escapeHtml(courseTrackLabel(path.track))} / Learning path</p><h1>${escapeHtml(path.title || "Course details coming soon")}</h1><p>${escapeHtml(path.description || "Course details will be added soon.")}</p></div>
+          <div><h1>${escapeHtml(path.title || "Course details coming soon")}</h1><p>${escapeHtml(path.description || "Course details will be added soon.")}</p></div>
           <div class="path-progress-card"><div class="progress-label"><strong>Course progress</strong><span>${completedCount} of ${availableLessons.length || escapeHtml(courseValue(path.lessonCount))} available lessons</span></div><div class="progress-track large" role="progressbar" aria-label="Course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div><p>${escapeHtml(courseCardDetails(path))}</p></div>
         </div>
         <div class="map-layout">
@@ -667,22 +665,22 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
               return `<article class="map-node ${state}">
                 <div class="node-rail"><span class="node-circle">${state === "completed" ? "✓" : isComingSoon ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>' : String(index + 1).padStart(2, "0")}</span>${index < lessons.length - 1 ? '<span class="node-connector"></span>' : ""}</div>
                 <div class="node-card">
-                  <div class="node-meta"><span class="badge ${state === "completed" ? "badge-complete" : state === "current" ? "badge-live" : "badge-locked"}">${state === "locked" && isComingSoon ? "Coming soon" : state}</span><span>Day ${Number.isFinite(lesson.day) ? lesson.day : "TBD"} · ${escapeHtml(type)} · ${Number.isFinite(lesson.minutes) ? lesson.minutes : "Time to be announced"} min · ${Number.isFinite(lesson.xp) ? lesson.xp : xpPerLesson} XP</span></div>
+                  <div class="node-meta"><span class="badge ${state === "completed" ? "badge-complete" : state === "current" ? "badge-live" : "badge-locked"}">${state === "locked" && isComingSoon ? "Coming soon" : state}</span><span>Day ${Number.isFinite(lesson.day) ? lesson.day : "TBD"}, ${escapeHtml(type)}, ${Number.isFinite(lesson.minutes) ? lesson.minutes : "Time to be announced"} min, ${Number.isFinite(lesson.xp) ? lesson.xp : xpPerLesson} XP</span></div>
                   <h2>${escapeHtml(lesson.title || `Lesson ${index + 1}`)}</h2>
                   <p>${escapeHtml(lesson.description || "Lesson details will be added soon.")}</p>
                   ${isComingSoon
                     ? '<div class="notify-row"><span class="node-action">This lesson is not available yet.</span><button class="button button-secondary button-card" type="button" disabled>Notify me</button></div>'
                     : state === "locked"
                       ? '<span class="node-action">Complete the previous lesson to unlock</span>'
-                      : `<a class="text-link" href="${href}">${state === "completed" ? "Review lesson" : "Continue lesson"} <span aria-hidden="true">→</span></a>`}
+                      : `<a class="text-link" href="${href}">${state === "completed" ? "Review lesson" : "Continue lesson"} </a>`}
                 </div>
               </article>`;
-            }).join("") : `<div class="empty-state course-outline-notice"><p class="eyebrow">Learning path</p><h2>Lesson outline coming soon</h2><p>The Digital Logic path is listed as ${lessonCount} lessons. The lesson titles and descriptions will appear here once the course outline is added.</p></div>`}
+            }).join("") : `<div class="empty-state course-outline-notice"><h2>Lesson outline coming soon</h2><p>The Digital Logic path is listed as ${lessonCount} lessons. The lesson titles and descriptions will appear here once the course outline is added.</p></div>`}
             ${lessons.some((lesson) => lesson.status === "coming soon") ? '<p class="notify-disclaimer">Notify me sign-ups are not active yet; no email addresses are collected.</p>' : ""}
-            ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="bonus-lessons"><p class="eyebrow">Bonus lessons · separate from the ${escapeHtml(courseValue(path.lessonCount))}</p>${path.bonusLessons.map((lesson) => `<article class="bonus-lesson"><span class="badge badge-soon">Coming soon</span><h2>${escapeHtml(lesson.title || "Bonus lesson")}</h2><p>${escapeHtml(lesson.description || "Bonus lesson details will be added soon.")}</p>${Number.isFinite(lesson.minutes) ? `<p class="bonus-meta">${lesson.minutes} min</p>` : ""}</article>`).join("")}</section>` : ""}
+            ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="bonus-lessons">${path.bonusLessons.map((lesson) => `<article class="bonus-lesson"><span class="badge badge-soon">Coming soon</span><h2>${escapeHtml(lesson.title || "Bonus lesson")}</h2><p>${escapeHtml(lesson.description || "Bonus lesson details will be added soon.")}</p>${Number.isFinite(lesson.minutes) ? `<p class="bonus-meta">${lesson.minutes} min</p>` : ""}</article>`).join("")}</section>` : ""}
           </div>
           <aside class="path-sidebar">
-            <p class="eyebrow">Your progress</p>
+            
             <strong class="sidebar-xp">${progress.xp} XP</strong>
             <p>Each lesson is worth ${Number.isFinite(lessons[0]?.xp) ? lessons[0].xp : xpPerLesson} XP.</p>
             <div class="level-pill">${getLevel().name} level</div>
@@ -837,10 +835,10 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       : null;
     if (!path || !node) return renderNotFound();
     if (node.status !== "available") {
-      return `<section class="page-width page-section"><div class="empty-state"><p class="eyebrow">Coming soon</p><h1>${escapeHtml(node.title || "Lesson")}</h1><p>This lesson is written and will be released soon. Lessons 1–3 are available now.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
+      return `<section class="page-width page-section"><div class="empty-state"><h1>${escapeHtml(node.title || "Lesson")}</h1><p>This lesson is written and will be released soon. Lessons 1–3 are available now.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
     }
     const state = nodeState(path, node);
-    if (state === "locked") return `<section class="page-width page-section"><div class="empty-state"><p class="eyebrow">Lesson locked</p><h1>One step at a time.</h1><p>Complete the previous lesson to unlock this activity.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
+    if (state === "locked") return `<section class="page-width page-section"><div class="empty-state"><h1>One step at a time.</h1><p>Complete the previous lesson to unlock this activity.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
     if (activeLessonId !== node.id || !taskState) {
       activeLessonId = node.id;
       initTaskState(node);
@@ -863,7 +861,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <div class="lesson-topbar">
           <a class="back-link" href="#/paths/${path.id}">← ${escapeHtml(path.title)}</a>
           <div class="lesson-progress"><span>Lesson ${index + 1} of ${path.lessons.length}</span><div class="progress-track" role="progressbar" aria-label="Lesson progress" aria-valuenow="${Math.round(((index + 1) / path.lessons.length) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(((index + 1) / path.lessons.length) * 100)}%"></span></div></div>
-          ${lessonDone && nextNode ? `<a class="button button-primary" href="#/lesson/${path.id}/${nextNode.id}">Next lesson <span aria-hidden="true">→</span></a>` : lessonDone ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
+          ${lessonDone && nextNode ? `<a class="button button-primary" href="#/lesson/${path.id}/${nextNode.id}">Next lesson </a>` : lessonDone ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
         </div>
         <div class="lesson-panes">
           <section class="lesson-workspace" aria-labelledby="workspace-title">
@@ -873,7 +871,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
           </section>
           <section class="lesson-instructions reading-pane" aria-labelledby="lesson-title">
             <div class="reading-scroll">
-              <p class="eyebrow">Day ${Number.isFinite(node.day) ? node.day : "TBD"} · ${escapeHtml(node.type || "Lesson")} · ${Number.isFinite(node.minutes) ? node.minutes : "Time to be announced"} min · ${Number.isFinite(node.xp) ? node.xp : xpPerLesson} XP</p>
+              
               <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
               <p class="lesson-prompt">${escapeHtml(node.description || "Lesson details will be added soon.")}</p>
               <h2>Reading</h2>
@@ -1299,31 +1297,31 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     const weeklyGoal = 3;
     return `
       <section class="page-width page-section dashboard-page">
-        <div class="page-heading"><div><p class="eyebrow">Your learning space</p><h1>${authProfile.name ? `Good to have you here, ${escapeHtml(authProfile.name)}.` : "Good to have you here."}</h1><p>Pick up where you left off, or find something new to explore.</p></div><span class="level-badge">${level.name} level</span></div>
+        <div class="page-heading"><div><h1>${authProfile.name ? `Good to have you here, ${escapeHtml(authProfile.name)}.` : "Good to have you here."}</h1><p>Pick up where you left off, or find something new to explore.</p></div><span class="level-badge">${level.name} level</span></div>
         <div class="stats-grid">
           <article class="stat-card"><span>Current streak</span><strong>${streakLabel}</strong><small>Complete a lesson today to keep it going.</small></article>
           <article class="stat-card"><span>Total XP</span><strong>${progress.xp}</strong><small>${Math.max(0, level.next - progress.xp)} XP to the next level.</small></article>
           <article class="stat-card"><span>Level</span><strong>${level.name}</strong><div class="progress-track" role="progressbar" aria-label="Progress to next level" aria-valuenow="${levelProgress()}" aria-valuemin="0" aria-valuemax="100"><span style="width:${levelProgress()}%"></span></div></article>
         </div>
         <section class="weekly-goal" aria-label="Weekly learning goal">
-          <div><p class="eyebrow">A steady rhythm</p><h2>Weekly learning goal</h2><p>Study on ${weeklyGoal} days this week. Small sessions add up.</p></div>
+          <div><h2>Weekly learning goal</h2><p>Study on ${weeklyGoal} days this week. Small sessions add up.</p></div>
           <div class="goal-progress"><div class="progress-label"><span>${Math.min(studyDays, weeklyGoal)} of ${weeklyGoal} days</span><span>${studyDays >= weeklyGoal ? "Goal reached" : `${weeklyGoal - studyDays} to go`}</span></div><div class="progress-track large" role="progressbar" aria-label="Weekly learning goal" aria-valuenow="${Math.min(100, Math.round((studyDays / weeklyGoal) * 100))}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.min(100, Math.round((studyDays / weeklyGoal) * 100))}%"></span></div></div>
         </section>
         <section class="continue-section">
-          <div class="section-heading"><div><p class="eyebrow">Continue where you left off</p><h2>${next ? escapeHtml(next.title) : "Available lessons complete"}</h2></div></div>
+          <div class="section-heading"><div><h2>${next ? escapeHtml(next.title) : "Available lessons complete"}</h2></div></div>
           <article class="continue-card">
             <div><span class="course-topic">${escapeHtml(courseTrackLabel(path.track))}</span><h3>${escapeHtml(path.title || "Digital Logic")}</h3><p>${next ? escapeHtml(next.description || "Lesson details will be added soon.") : "The lesson outline will appear here when the course material is ready."}</p><div class="progress-label"><span>${(Array.isArray(path.lessons) ? path.lessons : []).filter((lesson) => progress.completedLessons.includes(lessonKey(path, lesson))).length} of ${(Array.isArray(path.lessons) ? path.lessons : []).filter((lesson) => lesson.status === "available").length} available lessons</span><span>${percent}%</span></div><div class="progress-track large" role="progressbar" aria-label="Digital Logic course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div></div>
-            <a class="button button-primary" href="${next ? `#/lesson/${path.id}/${next.id}` : `#/paths/${path.id}`}">${next ? "Continue lesson" : "View path"} <span aria-hidden="true">→</span></a>
+            <a class="button button-primary" href="${next ? `#/lesson/${path.id}/${next.id}` : `#/paths/${path.id}`}">${next ? "Continue lesson" : "View path"} </a>
           </article>
         </section>
-        <section class="active-courses"><div class="section-heading"><div><p class="eyebrow">In progress</p><h2>Courses you’re working on</h2></div></div><div class="course-grid">${activeCourses.map(courseCard).join("")}</div></section>
+        <section class="active-courses"><div class="section-heading"><div><h2>Courses you’re working on</h2></div></div><div class="course-grid">${activeCourses.map(courseCard).join("")}</div></section>
       </section>`;
   }
 
   function renderPricing() {
     return `
       <section class="page-width page-section pricing-page">
-        <div class="page-heading"><div><p class="eyebrow">Course access</p><h1>Pricing details later.</h1><p>We’re focusing on the courses first. No plan or payment is needed to explore this prototype.</p></div></div>
+        <div class="page-heading"><div><h1>Pricing details later.</h1><p>We’re focusing on the courses first. No plan or payment is needed to explore this prototype.</p></div></div>
         <div class="pricing-cards">
           <article class="pricing-card"><span class="course-topic">Start learning</span><h2>Free</h2><p>Explore the courses as they become available. No payment required.</p><a class="button button-secondary" href="#/catalog">Browse courses</a></article>
           <article class="pricing-card pro-card"><span class="course-topic">More information later</span><h2>Pricing is being planned</h2><p>We’re focusing on course content first. Plans and prices will be shared when they’re ready.</p></article>
@@ -1333,7 +1331,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   }
 
   function renderNotFound(message = "That page isn’t here.") {
-    return `<section class="page-width page-section empty-state"><p class="eyebrow">Course information</p><h1>${escapeHtml(message)}</h1><a class="button button-primary" href="#/">Back to Substrate</a></section>`;
+    return `<section class="page-width page-section empty-state"><h1>${escapeHtml(message)}</h1><a class="button button-primary" href="#/">Back to Substrate</a></section>`;
   }
 
   function render() {
