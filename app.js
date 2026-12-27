@@ -466,26 +466,26 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     const artwork = {
       python: `<svg class="course-brand-icon" viewBox="0.21 -0.077 110 110" aria-hidden="true"><linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="63.8159" y1="56.6829" x2="118.4934" y2="1.8225" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#387EB8"/> <stop offset="1" style="stop-color:#366994"/></linearGradient><path fill="url(#SVGID_1_)" d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z M40.273,8.392c2.662,0,4.813,2.15,4.813,4.813 c0,2.661-2.151,4.813-4.813,4.813s-4.813-2.151-4.813-4.813C35.46,10.542,37.611,8.392,40.273,8.392z"/><linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="97.0444" y1="21.6321" x2="155.6665" y2="-34.5308" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#FFE052"/> <stop offset="1" style="stop-color:#FFC331"/></linearGradient><path fill="url(#SVGID_2_)" d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z M70.148,101.454c-2.662,0-4.813-2.151-4.813-4.813 s2.15-4.813,4.813-4.813c2.661,0,4.813,2.151,4.813,4.813S72.809,101.454,70.148,101.454z"/></svg>`,
       cpp: `<svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#00599C"><title>C++</title><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></svg>`,
-      github: `<span class="course-icon-tile"><svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>`,
+      github: `<span class="course-icon-tile"><svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="var(--surface)"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>`,
       "data-structures": `
         <svg viewBox="0 0 320 108" aria-hidden="true">
-          <path d="M84 55h68m16 0h68M118 33v44m84-44v44m-42-22V30" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>
-          <path d="m156 34 8-8 8 8" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="84" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-          <circle cx="160" cy="55" r="12" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>
-          <circle cx="236" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-          <circle cx="118" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
-          <circle cx="118" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
-          <circle cx="202" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
-          <circle cx="202" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <path d="M84 55h68m16 0h68M118 33v44m84-44v44m-42-22V30" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round"/>
+          <path d="m156 34 8-8 8 8" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="84" cy="55" r="12" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="160" cy="55" r="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="236" cy="55" r="12" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="118" cy="33" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+          <circle cx="118" cy="77" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+          <circle cx="202" cy="33" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+          <circle cx="202" cy="77" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
         </svg>`,
       "digital-logic": `
         <svg viewBox="0 0 320 108" aria-hidden="true">
-          <path d="M42 36h48m-48 36h48m76-36h49m-49 36h49m48-36h36m-36 36h36" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M90 23h21a25 25 0 0 1 0 50H90Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
-          <path d="M166 23h21a25 25 0 0 1 0 50h-21Z" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
-          <circle cx="266" cy="54" r="13" fill="#fff" stroke="#0f766e" stroke-width="2"/>
-          <circle cx="42" cy="36" r="4" fill="#0f766e"/><circle cx="42" cy="72" r="4" fill="#0f766e"/>
+          <path d="M42 36h48m-48 36h48m76-36h49m-49 36h49m48-36h36m-36 36h36" stroke="var(--line-strong)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M90 23h21a25 25 0 0 1 0 50H90Z" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M166 23h21a25 25 0 0 1 0 50h-21Z" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="266" cy="54" r="13" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="42" cy="36" r="4" fill="var(--accent)"/><circle cx="42" cy="72" r="4" fill="var(--accent)"/>
         </svg>`,
     };
     const safeId = typeof courseId === "string" ? courseId : "course";
@@ -528,28 +528,28 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <title id="hero-art-title">A friendly code editor with a working circuit preview</title>
         <circle cx="520" cy="80" r="130" fill="#dbeafe"/>
         <circle cx="120" cy="360" r="110" fill="#e0e7ff"/>
-        <rect x="90" y="70" width="460" height="300" rx="24" fill="#ffffff" stroke="#e5e5ea" stroke-width="2"/>
-        <rect x="90" y="70" width="460" height="52" rx="24" fill="#f5f5f7"/>
-        <rect x="90" y="98" width="460" height="24" fill="#f5f5f7"/>
-        <circle cx="122" cy="96" r="7" fill="#ff5f57"/><circle cx="146" cy="96" r="7" fill="#febc2e"/><circle cx="170" cy="96" r="7" fill="#28c840"/>
-        <rect x="196" y="88" width="120" height="16" rx="8" fill="#e5e5ea"/>
+        <rect x="90" y="70" width="460" height="300" rx="24" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="90" y="70" width="460" height="52" rx="24" fill="var(--bg)"/>
+        <rect x="90" y="98" width="460" height="24" fill="var(--bg)"/>
+        <circle cx="122" cy="96" r="7" fill="var(--muted)"/><circle cx="146" cy="96" r="7" fill="var(--line-strong)"/><circle cx="170" cy="96" r="7" fill="var(--accent)"/>
+        <rect x="196" y="88" width="120" height="16" rx="8" fill="var(--line)"/>
         <g font-family="ui-monospace, Menlo, monospace" font-size="17">
-          <text x="120" y="166" fill="#7c3aed">def</text><text x="168" y="166" fill="#1d1d1f">hello</text><text x="240" y="166" fill="#1d1d1f">():</text>
-          <text x="150" y="202" fill="#0071e3">print</text><text x="212" y="202" fill="#1d1d1f">(</text><text x="224" y="202" fill="#e93d82">"you built this!"</text><text x="382" y="202" fill="#1d1d1f">)</text>
-          <text x="120" y="248" fill="#0f766e">result</text><text x="196" y="248" fill="#1d1d1f">=</text><text x="224" y="248" fill="#f59e0b">True</text>
+          <text x="120" y="166" fill="var(--accent)">def</text><text x="168" y="166" fill="var(--ink)">hello</text><text x="240" y="166" fill="var(--ink)">():</text>
+          <text x="150" y="202" fill="var(--accent)">print</text><text x="212" y="202" fill="var(--ink)">(</text><text x="224" y="202" fill="var(--muted)">"you built this!"</text><text x="382" y="202" fill="var(--ink)">)</text>
+          <text x="120" y="248" fill="var(--accent)">result</text><text x="196" y="248" fill="var(--ink)">=</text><text x="224" y="248" fill="var(--muted)">True</text>
         </g>
-        <rect x="120" y="282" width="150" height="34" rx="17" fill="#0071e3"/>
-        <path d="M139 299l10-10 10 10-10 10z" fill="#fff" transform="translate(0,-10)"/>
-        <text x="172" y="304" fill="#fff" font-family="Inter, sans-serif" font-size="15" font-weight="600">Run it</text>
-        <rect x="330" y="150" width="180" height="150" rx="18" fill="#f0fdf9" stroke="#ccfbf1" stroke-width="2"/>
-        <path d="M360 190h36m-36 36h36m30-36h28m-28 36h28m28-18h24" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
-        <path d="M396 178h12a14 14 0 0 1 0 28h-12z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
-        <path d="M466 178h12a14 14 0 0 1 0 28h-12z" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
-        <circle cx="522" cy="192" r="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
-        <rect x="356" y="252" width="128" height="24" rx="12" fill="#0f766e"/>
-        <text x="420" y="268" fill="#fff" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Circuit works</text>
-        <circle cx="566" cy="236" r="30" fill="#0071e3"/><path d="M560 224l20 12-20 12z" fill="#fff"/>
-        <rect x="56" y="300" width="92" height="92" rx="24" fill="#111"/><text x="102" y="356" fill="#fff" font-family="ui-monospace, monospace" font-size="30" font-weight="700" text-anchor="middle">C++</text>
+        <rect x="120" y="282" width="150" height="34" rx="17" fill="var(--accent)"/>
+        <path d="M139 299l10-10 10 10-10 10z" fill="var(--surface)" transform="translate(0,-10)"/>
+        <text x="172" y="304" fill="var(--surface)" font-family="Inter, sans-serif" font-size="15" font-weight="600">Run it</text>
+        <rect x="330" y="150" width="180" height="150" rx="18" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+        <path d="M360 190h36m-36 36h36m30-36h28m-28 36h28m28-18h24" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M396 178h12a14 14 0 0 1 0 28h-12z" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M466 178h12a14 14 0 0 1 0 28h-12z" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="522" cy="192" r="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+        <rect x="356" y="252" width="128" height="24" rx="12" fill="var(--accent)"/>
+        <text x="420" y="268" fill="var(--surface)" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Circuit works</text>
+        <circle cx="566" cy="236" r="30" fill="var(--accent)"/><path d="M560 224l20 12-20 12z" fill="var(--surface)"/>
+        <rect x="56" y="300" width="92" height="92" rx="24" fill="#111"/><text x="102" y="356" fill="var(--surface)" font-family="ui-monospace, monospace" font-size="30" font-weight="700" text-anchor="middle">C++</text>
       </svg>`;
   }
 
@@ -1562,7 +1562,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("substrate-theme", next); } catch { /* theme applies for this visit only */ }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", next === "dark" ? "#101418" : "#F6F3EC");
+    if (meta) meta.setAttribute("content", next === "dark" ? "#0B0C0E" : "#F5F6F7");
     syncThemeToggle();
   });
   syncThemeToggle();

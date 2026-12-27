@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#F6F3EC">
+    <meta name="theme-color" content="#0B0C0E">
     <meta name="description" content="Learn computer science and electronics by building real things with Substrate.">
     <title>Substrate — Learn by building real things</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -13,16 +13,14 @@
     <link rel="stylesheet" href="styles.css">
     <script>
       (function () {
-        var theme = "light";
+        var theme = "dark";
         try {
           theme = localStorage.getItem("substrate-theme");
-          if (theme !== "dark" && theme !== "light") {
-            theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          }
-        } catch (error) { theme = "light"; }
+          if (theme !== "dark" && theme !== "light") theme = "dark";
+        } catch (error) { theme = "dark"; }
         document.documentElement.dataset.theme = theme;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#101418" : "#F6F3EC");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#0B0C0E" : "#F5F6F7");
       })();
     </script>
     <script type="module" src="./app.js"></script>
