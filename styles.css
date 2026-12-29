@@ -817,7 +817,8 @@ h2 { letter-spacing: -0.02em; }
   .lesson-topbar { grid-template-columns: 1fr minmax(200px, 380px) auto; gap: 24px; padding: 14px 28px; }
   .lesson-topbar > .button { grid-column: auto; grid-row: auto; }
   .lesson-progress { grid-column: auto; }
-  .lesson-panes { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); align-items: start; gap: 20px; padding: 24px 28px; }
+  .lesson-panes:not(.python-panes) { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); align-items: start; gap: 20px; padding: 24px 28px; }
+  .python-panes { padding: 24px 28px; }
   .reading-pane { position: sticky; top: 84px; max-height: calc(100vh - 108px); }
   .reading-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   .lesson-instructions, .lesson-workspace { padding: 4px 0; }
@@ -1015,10 +1016,12 @@ a.manual-title:hover { color: var(--accent); text-decoration: underline; text-un
 .unit-lessons a.is-done { color: var(--ink); }
 .lesson-check { flex: 0 0 14px; color: var(--accent); font-weight: 700; }
 .python-panes { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
+  .python-panes { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+}
+@media (min-width: 1240px) {
   .python-layout { grid-template-columns: 280px minmax(0, 1fr); }
   .course-sidebar { position: sticky; top: 52px; max-height: calc(100vh - 52px); overflow-y: auto; border-bottom: 0; border-right: 1px solid var(--line); }
-  .python-panes { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
 }
 .code-block { position: relative; margin: 14px 0 18px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
 .code-block pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.65; }
