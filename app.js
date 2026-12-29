@@ -1,5 +1,6 @@
 import { substrateCourses } from "./courses.js";
 import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./supabase.js";
+import { pythonExerciseTests } from "./python-checker.js";
 
 (() => {
   const courses = Array.isArray(substrateCourses)
@@ -405,6 +406,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   function nodeState(path, node) {
     if (progress.completedLessons.includes(`${path.id}:${node.id}`)) return "completed";
     if (node.status !== "available") return "locked";
+    if (path.id === "python") return "current";
     return currentNode(path)?.id === node.id ? "current" : "locked";
   }
 
@@ -711,6 +713,14 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       }
       if (task.type === "kmap") taskState.kmap[idx] = { groups: [[]] };
     });
+    const exercise = node.exercise && typeof node.exercise === "object" ? node.exercise : null;
+    taskState.python = {
+      code: exercise && typeof exercise.starter === "string" && exercise.starter.trim() ? exercise.starter : "# Write your solution here\n",
+      output: undefined,
+      error: "",
+      feedback: null,
+      busy: false,
+    };
   }
 
   function readingBlocksHtml(blocks) {
@@ -828,12 +838,265 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       </article>`;
   }
 
+  function pythonBlocksHtml(blocks) {
+    return (Array.isArray(blocks) ? blocks : []).map((block) => {
+      if (typeof block === "string") return `<p>${inlineRich(block)}</p>`;
+      if (block && typeof block.p === "string") return `<p>${inlineRich(block.p)}</p>`;
+      if (block && Array.isArray(block.list)) {
+        return `<ul class="reading-list">${block.list.map((item) => `<li>${inlineRich(item)}</li>`).join("")}</ul>`;
+      }
+      if (block && typeof block.code === "string") {
+        return `<div class="code-block"><pre><code class="language-python">${highlightPython(block.code)}</code></pre><button class="button button-secondary button-small code-copy" type="button" data-action="copy-code">Copy</button></div>`;
+      }
+      if (block && typeof block.output === "string") {
+        return `<p class="output-label">Output</p><pre class="output-block">${escapeHtml(block.output)}</pre>`;
+      }
+      if (block && Array.isArray(block.table)) {
+        return readingBlocksHtml([block]);
+      }
+      return "";
+    }).join("");
+  }
+
+  function inlineRich(text) {
+    let html = escapeHtml(String(text ?? ""));
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    return html;
+  }
+
+  function highlightPython(code) {
+    let html = escapeHtml(code);
+    // strings
+    html = html.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="tok-string">$1</span>');
+    // comments (whole-line and trailing)
+    html = html.replace(/(^|\n)([ \t]*#.*)$/gm, '$1<span class="tok-comment">$2</span>');
+    // keywords
+    html = html.replace(/\b(def|return|if|elif|else|for|while|in|import|from|as|class|try|except|with|pass|break|continue|lambda|yield|raise|assert|and|or|not|is|None|True|False)\b/g, '<span class="tok-keyword">$1</span>');
+    // numbers
+    html = html.replace(/\b(\d+\.\d+|\d+)\b/g, '<span class="tok-number">$1</span>');
+    // builtins
+    html = html.replace(/\b(print|len|range|int|float|str|bool|list|dict|set|tuple|sum|min|max|abs|round|sorted|enumerate|zip|type|input|open|super|isinstance|callable)\b/g, '<span class="tok-builtin">$1</span>');
+    return html;
+  }
+
+  function pythonSidebarHtml(course, currentId) {
+    const lessons = Array.isArray(course.lessons) ? course.lessons : [];
+    const units = Array.isArray(course.units) && course.units.length ? course.units : null;
+    const completed = (id) => progress.completedLessons.includes(`${course.id}:${id}`);
+    const doneCount = lessons.filter((l) => completed(l.id)).length;
+    let body = "";
+    if (units) {
+      body = units.map((u) => {
+        const unitLessons = u.lessonIds.map((id) => lessons.find((l) => l.id === id)).filter(Boolean);
+        const isOpen = unitLessons.some((l) => l.id === currentId);
+        return `<details class="unit-group" ${isOpen ? "open" : ""}>
+          <summary>${escapeHtml(u.title)}</summary>
+          <ul class="unit-lessons">
+            ${unitLessons.map((l) => `<li><a href="#/lesson/${course.id}/${l.id}" class="${l.id === currentId ? "is-current" : ""} ${completed(l.id) ? "is-done" : ""}"><span class="lesson-check" aria-hidden="true">${completed(l.id) ? "✓" : ""}</span><span>${escapeHtml(l.num ? `${l.num} ` : "")}${escapeHtml(l.title)}</span></a></li>`).join("")}
+          </ul>
+        </details>`;
+      }).join("");
+    } else {
+      body = `<ul class="unit-lessons">${lessons.map((l) => `<li><a href="#/lesson/${course.id}/${l.id}" class="${l.id === currentId ? "is-current" : ""} ${completed(l.id) ? "is-done" : ""}"><span>${escapeHtml(l.title)}</span></a></li>`).join("")}</ul>`;
+    }
+    return `<aside class="course-sidebar" aria-label="Course lessons">
+      <p class="sidebar-course-title">${escapeHtml(course.title || "Course")}</p>
+      <p class="sidebar-progress-text">${doneCount} of ${lessons.length} complete</p>
+      <div class="progress-track" role="progressbar" aria-label="Course completion" aria-valuenow="${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}" aria-valuemin="0" aria-valuemax="100"><span style="width:${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}%"></span></div>
+      ${body}
+    </aside>`;
+  }
+
+  function pythonExerciseHtml(node, courseId) {
+    const exercise = node.exercise || {};
+    const state = taskState?.python || {};
+    const starter = typeof exercise.starter === "string" && exercise.starter.trim() ? exercise.starter : "# Write your solution here\n";
+    const codeValue = typeof state.code === "string" ? state.code : starter;
+    const promptHtml = inlineRich(exercise.prompt || "Write the Python code for this exercise.");
+    const lines = codeValue.split("\n").length;
+    const gutter = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+    return `<section class="exercise-panel" aria-labelledby="exercise-title">
+      <h2 id="exercise-title">Try it yourself</h2>
+      <div class="exercise-prompt">${promptHtml}</div>
+      <div class="editor-shell">
+        <div class="editor-toolbar">
+          <span class="editor-label">main.py</span>
+          <span class="editor-actions">
+            <button class="button button-secondary button-small" type="button" data-action="reset-code">Reset</button>
+            <button class="button button-secondary button-small" type="button" data-action="run-python" ${state.busy ? "disabled" : ""}>Run</button>
+            <button class="button button-primary button-small" type="button" data-action="submit-python" ${state.busy ? "disabled" : ""}>Submit answer</button>
+          </span>
+        </div>
+        <div class="editor-body">
+          <pre class="editor-gutter" aria-hidden="true">${gutter}</pre>
+          <textarea id="python-editor" class="python-editor" data-python-editor spellcheck="false" aria-label="Python editor" wrap="off">${escapeHtml(codeValue)}</textarea>
+        </div>
+      </div>
+      <div class="output-terminal" id="python-output" role="status" aria-live="polite">
+        ${state.busy ? "Running…" : state.output !== undefined ? `<pre>${escapeHtml(state.output || "")}</pre>` : '<p class="output-placeholder">Press Run to see the output here.</p>'}
+        ${state.error ? `<pre class="output-error">${escapeHtml(state.error)}</pre>` : ""}
+      </div>
+      ${state.feedback ? `<div class="task-feedback ${state.feedback.ok ? "is-correct" : "is-incorrect"}" role="status"><pre>${escapeHtml(state.feedback.msg)}</pre></div>` : ""}
+      ${state.correct ? '<p class="task-complete-note">Exercise complete. Lesson finished.</p>' : ""}
+      ${exercise.hint ? `<div class="exercise-hint"><strong>Hint:</strong> <span>${inlineRich(exercise.hint)}</span></div>` : ""}
+      ${exercise.expected ? `<details class="exercise-expected"><summary>Expected output</summary><pre>${escapeHtml(exercise.expected)}</pre></details>` : ""}
+    </section>`;
+  }
+
+  function renderPythonLesson(path, node) {
+    const index = path.lessons.findIndex((item) => item.id === node.id);
+    const completed = progress.completedLessons.includes(lessonKey(path, node));
+    const sections = Array.isArray(node.sections) && node.sections.length
+      ? node.sections
+      : [{ heading: null, blocks: node.reading || [] }];
+    return `
+      <section class="lesson-page python-lesson">
+        <div class="lesson-topbar">
+          <a class="back-link" href="#/paths/${path.id}">Course</a>
+          <div class="lesson-progress"><span>Lesson ${index + 1} of ${path.lessons.length}</span><div class="progress-track" role="progressbar" aria-label="Lesson progress" aria-valuenow="${Math.round(((index + 1) / path.lessons.length) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(((index + 1) / path.lessons.length) * 100)}%"></span></div></div>
+          ${completed && path.lessons[index + 1] ? `<a class="button button-primary" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">Next lesson</a>` : completed ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
+        </div>
+        <div class="python-layout">
+          ${pythonSidebarHtml(path, node.id)}
+          <div class="lesson-panes python-panes">
+            <section class="lesson-instructions reading-pane" aria-labelledby="lesson-title">
+              <div class="reading-scroll">
+                <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
+                <p class="lesson-prompt">${inlineRich(node.description || "")}</p>
+                ${sections.map((sec) => `${sec.heading ? `<h2>${escapeHtml(sec.heading)}</h2>` : ""}${pythonBlocksHtml(sec.blocks)}`).join("")}
+              </div>
+            </section>
+            <section class="lesson-workspace" aria-labelledby="workspace-title">
+              ${pythonExerciseHtml(node, path.id)}
+            </section>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  let pythonWorker = null;
+  let pythonRunSeq = 0;
+  let pythonPending = null;
+
+  function ensurePythonWorker() {
+    if (pythonWorker) return pythonWorker;
+    pythonWorker = new Worker(new URL("./python-runner.js", import.meta.url), { type: "module" });
+    pythonWorker.onmessage = (event) => {
+      const pending = pythonPending;
+      if (!pending || pending.id !== event.data.id) return;
+      pythonPending = null;
+      clearTimeout(pending.timer);
+      pending.resolve(event.data);
+    };
+    pythonWorker.onerror = (event) => {
+      const pending = pythonPending;
+      if (!pending) return;
+      pythonPending = null;
+      clearTimeout(pending.timer);
+      pending.resolve({ ok: false, stdout: "", error: `Editor error: ${event.message || "worker failed"}`, message: "" });
+    };
+    return pythonWorker;
+  }
+
+  function terminatePythonWorker() {
+    if (!pythonWorker) return;
+    try { pythonWorker.terminate(); } catch { /* already gone */ }
+    pythonWorker = null;
+  }
+
+  function runPython(code, test, mode) {
+    return new Promise((resolve) => {
+      const worker = ensurePythonWorker();
+      const id = ++pythonRunSeq;
+      if (pythonPending) {
+        clearTimeout(pythonPending.timer);
+        pythonPending.resolve({ ok: false, stdout: "", error: "Previous run replaced.", message: "" });
+      }
+      const timer = setTimeout(() => {
+        if (pythonPending && pythonPending.id === id) {
+          pythonPending = null;
+          terminatePythonWorker();
+          resolve({ ok: false, stdout: "", error: "Your code took too long and was stopped. Check for an infinite loop.", message: "" });
+        }
+      }, 10000);
+      pythonPending = { id, resolve, timer };
+      worker.postMessage({ id, code, stdin: "", mode: mode || "run", test: test || null });
+    });
+  }
+
+  async function handlePythonAction(action) {
+    const route = routeInfo();
+    const course = courseById(route.pathId);
+    const node = course?.lessons?.find((l) => l?.id === route.nodeId);
+    if (!course || !node || !node.exercise) return;
+    if (!taskState) initTaskState(node);
+    const editor = root.querySelector("[data-python-editor]");
+    const code = editor ? editor.value : (taskState.python?.code || "");
+    taskState.python.code = code;
+
+    if (action === "reset-code") {
+      const starter = node.exercise.starter && node.exercise.starter.trim() ? node.exercise.starter : "# Write your solution here\n";
+      taskState.python = { code: starter, output: undefined, error: "", feedback: null, busy: false };
+      render();
+      return;
+    }
+    if (action === "run-python") {
+      taskState.python.busy = true;
+      taskState.python.feedback = null;
+      render();
+      const result = await runPython(code, null, "run");
+      taskState.python.busy = false;
+      taskState.python.output = result.stdout || "";
+      taskState.python.error = result.error || "";
+      render();
+      return;
+    }
+    if (action === "submit-python") {
+      const test = typeof pythonExerciseTests !== "undefined" ? pythonExerciseTests[node.id] : null;
+      taskState.python.busy = true;
+      taskState.python.feedback = null;
+      render();
+      const result = await runPython(code, test, test ? "check" : "run");
+      taskState.python.busy = false;
+      taskState.python.output = result.stdout || "";
+      taskState.python.error = result.error || "";
+      if (result.ok) {
+        const msg = test && test.check === "output"
+          ? "Correct. Your output matches the expected output."
+          : test
+            ? (result.message || "Correct.")
+            : "It runs. This exercise has no automatic check yet — compare your output with the expected output above.";
+        taskState.python.feedback = { ok: true, msg };
+        taskState.python.correct = true;
+        taskState.correct[0] = true;
+        if (!progress.completedLessons.includes(lessonKey(course, node))) {
+          await completeNode(course, node);
+        }
+      } else {
+        const msg = result.error
+          ? result.error
+          : (result.message || "Not quite yet. Check the output and try again.");
+        taskState.python.feedback = { ok: false, msg };
+      }
+      render();
+    }
+  }
+
+
   function renderLesson(pathId, nodeId) {
     const path = courseById(pathId);
     const node = path && Array.isArray(path.lessons)
       ? path.lessons.find((item) => item?.id === nodeId)
       : null;
     if (!path || !node) return renderNotFound();
+    if (path.id === "python") {
+      if (activeLessonId !== node.id || !taskState) {
+        activeLessonId = node.id;
+        initTaskState(node);
+      }
+      return renderPythonLesson(path, node);
+    }
     if (node.status !== "available") {
       return `<section class="page-width page-section"><div class="empty-state"><h1>${escapeHtml(node.title || "Lesson")}</h1><p>This lesson is written and will be released soon. Lessons 1–3 are available now.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
     }
@@ -1410,6 +1673,19 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       return;
     }
 
+    if (action === "run-python" || action === "submit-python" || action === "reset-code") {
+      void handlePythonAction(action);
+      return;
+    }
+
+    if (action === "copy-code") {
+      const pre = button.closest(".code-block")?.querySelector("code");
+      if (pre) {
+        try { navigator.clipboard.writeText(pre.innerText); } catch { /* clipboard unavailable */ }
+      }
+      return;
+    }
+
     if (action === "check-task") {
       void checkTask(Number(button.dataset.task));
       return;
@@ -1530,6 +1806,17 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   root.addEventListener("input", (event) => {
     const taskInput = event.target.closest("[data-task-input]");
     if (taskInput && taskState) taskState.answers[Number(taskInput.dataset.taskInput)] = taskInput.value;
+    const pythonEditor = event.target.closest("[data-python-editor]");
+    if (pythonEditor && taskState) {
+      if (!taskState.python) taskState.python = {};
+      taskState.python.code = pythonEditor.value;
+      const gutter = root.querySelector(".editor-gutter");
+      if (gutter) gutter.textContent = Array.from({ length: pythonEditor.value.split("\n").length }, (_, i) => i + 1).join("\n");
+    }
+    if (event.target.id === "python-editor" && event.target.scrollTop !== undefined) {
+      const gutter = root.querySelector(".editor-gutter");
+      if (gutter) gutter.scrollTop = event.target.scrollTop;
+    }
   });
 
   root.addEventListener("change", (event) => {
