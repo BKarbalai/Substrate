@@ -629,6 +629,98 @@ for i in range(3):
       </section>`;
   }
 
+  function courseUnits(path) {
+    const lessons = Array.isArray(path.lessons) ? path.lessons : [];
+    if (Array.isArray(path.units) && path.units.length) {
+      return path.units.map((u) => ({
+        id: u.id,
+        title: u.title,
+        lessons: u.lessonIds.map((id) => lessons.find((l) => l.id === id)).filter(Boolean),
+      }));
+    }
+    if (path.id === "digital-logic") {
+      const byDay = new Map();
+      lessons.forEach((lesson) => {
+        const day = Number.isFinite(lesson.day) ? lesson.day : 1;
+        if (!byDay.has(day)) byDay.set(day, []);
+        byDay.get(day).push(lesson);
+      });
+      return [...byDay.entries()].sort((a, b) => a[0] - b[0]).map(([day, ls]) => ({
+        id: `day-${day}`,
+        title: `Day ${day}`,
+        lessons: ls,
+      }));
+    }
+    return lessons.length ? [{ id: "all", title: null, lessons }] : [];
+  }
+
+  function renderCourseOverview(pathId) {
+    const path = courseById(pathId);
+    if (!path) return renderNotFound();
+    const percent = completionPercent(path);
+    const next = currentNode(path);
+    const units = courseUnits(path);
+    const allLessons = units.flatMap((u) => u.lessons);
+    const availableCount = allLessons.filter((l) => l.status === "available").length;
+    const doneCount = allLessons.filter((l) => progress.completedLessons.includes(lessonKey(path, l))).length;
+    const isPython = path.id === "python";
+    return `
+      <section class="course-overview page-width">
+        <header class="course-hero">
+          <p class="course-hero-kicker">${escapeHtml(courseTrackLabel(path.track))}</p>
+          <h1>${escapeHtml(path.title || "Course")}</h1>
+          <p class="course-hero-desc">${escapeHtml(path.description || "Course details will be added soon.")}</p>
+          <div class="course-hero-meta">
+            <span>${units.length} chapters</span>
+            <span>${allLessons.length} lessons</span>
+            <span>${escapeHtml(courseValue(path.totalHours))} hours</span>
+            <span>${escapeHtml(path.level || "Beginner")}</span>
+          </div>
+          <div class="course-hero-action">
+            <div class="course-hero-progress">
+              <div class="progress-label"><span>Your progress</span><span>${doneCount} of ${availableCount || allLessons.length} · ${percent}%</span></div>
+              <div class="progress-track large" role="progressbar" aria-label="Course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div>
+            </div>
+            ${next ? `<a class="button ${isPython ? "button-primary" : "button-primary"} cdx-resume" href="#/lesson/${path.id}/${next.id}">${doneCount ? "Resume learning" : "Start learning"}</a>` : '<p class="completion-note">All available lessons complete.</p>'}
+          </div>
+        </header>
+        <div class="chapter-list">
+          ${units.map((unit, ui) => {
+            const unitDone = unit.lessons.filter((l) => progress.completedLessons.includes(lessonKey(path, l))).length;
+            const unitPct = unit.lessons.length ? Math.round((unitDone / unit.lessons.length) * 100) : 0;
+            return `<section class="chapter" aria-labelledby="chapter-${unit.id}">
+              <div class="chapter-head">
+                <div>
+                  ${unit.title ? `<h2 id="chapter-${unit.id}">${escapeHtml(unit.title)}</h2>` : `<h2 id="chapter-${unit.id}">Lessons</h2>`}
+                  <p>${unitDone} of ${unit.lessons.length} complete</p>
+                </div>
+                <span class="chapter-pct">${unitPct}%</span>
+              </div>
+              <div class="chapter-progress"><div class="progress-track" role="progressbar" aria-label="${escapeHtml(unit.title || "Chapter")} progress" aria-valuenow="${unitPct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${unitPct}%"></span></div></div>
+              <ol class="chapter-lessons">
+                ${unit.lessons.map((lesson) => {
+                  const done = progress.completedLessons.includes(lessonKey(path, lesson));
+                  const isCurrent = next && next.id === lesson.id;
+                  const isSoon = lesson.status === "coming soon";
+                  const mins = Number.isFinite(lesson.minutes) ? `${lesson.minutes} min` : "";
+                  const num = lesson.num || "";
+                  const inner = `<span class="lesson-state ${done ? "is-done" : isCurrent ? "is-current" : isSoon ? "is-locked" : ""}" aria-hidden="true">${done ? "✓" : isSoon ? "" : ""}</span><span class="lesson-main"><span class="lesson-title">${escapeHtml(num ? `${num} ` : "")}${escapeHtml(lesson.title || "Lesson")}</span><span class="lesson-meta">${mins}${isSoon ? "Coming soon" : done ? "Completed" : isCurrent ? "Up next" : "Not started"}</span></span>`;
+                  return `<li>${isSoon ? `<span class="lesson-row is-soon">${inner}</span>` : `<a class="lesson-row" href="#/lesson/${path.id}/${lesson.id}">${inner}</a>`}</li>`;
+                }).join("")}
+              </ol>
+            </section>`;
+          }).join("")}
+          ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="chapter" aria-labelledby="bonus-heading">
+            <div class="chapter-head"><div><h2 id="bonus-heading">Bonus lessons</h2><p>Optional extras — not required for the certificate.</p></div></div>
+            <ol class="chapter-lessons">
+              ${path.bonusLessons.map((lesson) => `<li><span class="lesson-row is-soon"><span class="lesson-state" aria-hidden="true"></span><span class="lesson-main"><span class="lesson-title">${escapeHtml(lesson.title || "Bonus lesson")}</span><span class="lesson-meta">${Number.isFinite(lesson.minutes) ? `${lesson.minutes} min,` : ""} Coming soon</span></span></span></li>`).join("")}
+            </ol>
+          </section>` : ""}
+        </div>
+      </section>`;
+  }
+
+
   function renderPath(pathId) {
     const path = courseById(pathId);
     if (!path) return renderNotFound();
@@ -943,7 +1035,7 @@ for i in range(3):
     return `
       <section class="lesson-page python-lesson">
         <div class="lesson-topbar">
-          <a class="back-link" href="#/paths/${path.id}">Course</a>
+          <nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="#/paths/${path.id}">${escapeHtml(path.title)}</a> / <span>${escapeHtml(node.num || "")} ${escapeHtml(node.title || "")}</span></nav>
           <div class="lesson-progress"><span>Lesson ${index + 1} of ${path.lessons.length}</span><div class="progress-track" role="progressbar" aria-label="Lesson progress" aria-valuenow="${Math.round(((index + 1) / path.lessons.length) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(((index + 1) / path.lessons.length) * 100)}%"></span></div></div>
           ${completed && path.lessons[index + 1] ? `<a class="button button-primary" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">Next lesson</a>` : completed ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
         </div>
@@ -959,6 +1051,11 @@ for i in range(3):
             </section>
             <section class="lesson-workspace" aria-labelledby="workspace-title">
               ${pythonExerciseHtml(node, path.id)}
+              <nav class="lesson-nav-footer" aria-label="Lesson navigation">
+                ${path.lessons[index - 1] ? `<a class="button button-secondary nav-prev" href="#/lesson/${path.id}/${path.lessons[index - 1].id}">Previous lesson</a>` : "<span></span>"}
+                <span class="lesson-breadcrumb">Lesson ${index + 1} of ${path.lessons.length}</span>
+                ${path.lessons[index + 1] ? `<a class="button button-primary nav-next" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">${completed ? "Next lesson" : "Next lesson"}</a>` : `<a class="button button-primary nav-next" href="#/paths/${path.id}">Course complete</a>`}
+              </nav>
             </section>
           </div>
         </div>
@@ -1615,7 +1712,7 @@ for i in range(3):
     });
     if (route.page === "home") root.innerHTML = renderHome();
     else if (route.page === "catalog") root.innerHTML = renderCatalog();
-    else if (route.page === "path") root.innerHTML = renderPath(route.pathId);
+    else if (route.page === "path") root.innerHTML = renderCourseOverview(route.pathId);
     else if (route.page === "lesson") root.innerHTML = renderLesson(route.pathId, route.nodeId);
     else if (route.page === "dashboard") root.innerHTML = renderDashboard();
     else if (route.page === "pricing") root.innerHTML = renderPricing();
