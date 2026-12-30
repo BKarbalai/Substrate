@@ -561,61 +561,51 @@ import { pythonExerciseTests } from "./python-checker.js";
       { id: "ECE", title: "Electronics & ECE", note: "Logic gates, circuits, and the ideas underneath." },
     ];
     const digitalLogic = courseById("digital-logic");
-    const nextLesson = digitalLogic ? currentNode(digitalLogic) : null;
-    const availableCount = digitalLogic
-      ? (Array.isArray(digitalLogic.lessons) ? digitalLogic.lessons : []).filter((l) => l && l.status === "available").length
-      : 0;
+    const pythonCourse = courseById("python");
+    const nextPy = pythonCourse ? currentNode(pythonCourse) : null;
+    const nextDl = digitalLogic ? currentNode(digitalLogic) : null;
     return `
-      <section class="statement page-width">
-        <h1>Learn to code and build real things</h1>
-        <p class="statement-lede">Short lessons, worked examples, and exercises you check against the truth — not against a teacher’s mood. Start today with binary numbers; end with a working circuit.</p>
-        <p class="statement-cta"><a class="button button-primary" href="#/paths/digital-logic">Start with Digital Logic</a> <a class="text-link" href="#/catalog">All courses</a></p>
-      </section>
-      <section class="paper-section page-width" aria-labelledby="paths-heading">
-        <div class="paper-two-col">
-          <div>
-            <h2 id="paths-heading">Two tracks, one toolbox</h2>
-            <p class="paper-note">Code and circuits are the same discipline seen from two ends. Pick a track; the other track’s courses stay open to you.</p>
-            ${tracks.map((track) => {
-              const trackCourses = courses.filter((course) => course.track === track.id);
-              if (!trackCourses.length) return "";
-              return `<section class="paper-aside-block" aria-labelledby="track-${track.id}">
-                <h3 id="track-${track.id}">${track.title}</h3>
-                <p>${track.note}</p>
-                <p class="paper-meta">${trackCourses.length} courses, ${trackCourses.filter((c) => c.status === "available").length} available now</p>
-              </section>`;
-            }).join("")}
+      <section class="cdx-hero page-width">
+        <div class="cdx-hero-copy">
+          <h1>Start your<br>coding adventure</h1>
+          <p class="cdx-hero-sub">The most fun and beginner-friendly way to learn to code. Short lessons, real exercises, instant feedback.</p>
+          <p class="cdx-hero-cta">
+            ${nextPy ? `<a class="button button-primary" href="#/lesson/python/${nextPy.id}">Start Python</a>` : `<a class="button button-primary" href="#/paths/python">Start Python</a>`}
+            ${nextDl ? `<a class="button button-secondary" href="#/lesson/digital-logic/${nextDl.id}">Try Digital Logic</a>` : ""}
+          </p>
+          <p class="cdx-hero-meta">${progress.xp} XP · ${progress.streak} day streak · ${progress.completedLessons.length} lesson${progress.completedLessons.length === 1 ? "" : "s"} complete</p>
+        </div>
+        <div class="cdx-hero-art" aria-hidden="true">
+          <div class="cdx-window">
+            <div class="cdx-window-bar"><span></span><span></span><span></span><em>hello.py</em></div>
+            <pre>print("Hello, world!")
+
+name = "explorer"
+for i in range(3):
+    print(f"Chapter {i + 1}: coding")</pre>
           </div>
-          <aside class="paper-aside" aria-label="Where to begin">
-            <p class="aside-label">Begin here</p>
-            ${digitalLogic ? `
-              <p class="aside-title">${escapeHtml(digitalLogic.title || "Digital Logic")}</p>
-              <p>${escapeHtml(digitalLogic.description || "")}</p>
-              <p class="paper-meta">${escapeHtml(courseValue(digitalLogic.lessonCount))} lessons, ${availableCount} available, ${escapeHtml(courseValue(digitalLogic.totalHours))} hrs</p>
-              ${nextLesson ? `<p><a class="button button-primary" href="#/lesson/${digitalLogic.id}/${nextLesson.id}">First lesson: ${escapeHtml(nextLesson.title || "")}</a></p>` : ""}
-            ` : ""}
-            <p class="paper-meta">Free. No account needed for the first lessons.</p>
-          </aside>
+          <div class="cdx-badge-chip">+25 XP</div>
         </div>
       </section>
-      <section class="paper-section page-width" aria-labelledby="catalogue-heading">
-        <h2 id="catalogue-heading">The catalogue</h2>
-        <p class="paper-note">Numbered, as listed in the manual. Select a number to open the course.</p>
-        <ol class="manual-list">
-          ${courses.map((course, idx) => {
-            const percent = courseProgress(course);
-            const available = course.status === "available";
-            const meta = `${courseValue(course.lessonCount)} lessons, ${courseValue(course.totalHours)} hrs, ${escapeHtml(course.level || "Level to be announced")}`;
-            return `<li class="manual-item">
-              <span class="manual-main">
-                ${available ? `<a class="manual-title" href="#/paths/${course.id}">${escapeHtml(course.title || "Course")}</a>` : `<span class="manual-title is-soon">${escapeHtml(course.title || "Course")}</span>`}
-                <span class="manual-desc">${escapeHtml(course.description || "Course details will be added soon.")}</span>
-                ${percent !== null && percent > 0 ? `<span class="manual-bar" role="progressbar" aria-label="${escapeHtml(course.title || "Course")} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></span><span class="manual-meta">${meta}, ${percent}% complete</span>` : `<span class="manual-meta">${meta}${available ? "" : ", coming soon"}</span>`}
-              </span>
-              ${available ? `<a class="manual-open" href="#/paths/${course.id}" aria-label="Open ${escapeHtml(course.title || "course")}">Open</a>` : ""}
-            </li>`;
-          }).join("")}
-        </ol>
+      <section class="page-width" aria-labelledby="tracks-heading">
+        <h2 id="tracks-heading" class="cdx-section-title">Choose your world</h2>
+        ${tracks.map((track) => {
+          const trackCourses = courses.filter((course) => course.track === track.id);
+          if (!trackCourses.length) return "";
+          return `<section class="journey-row" aria-labelledby="track-${track.id}">
+            <div class="journey-row-heading"><div><h3 id="track-${track.id}">${track.title}</h3><p>${track.note}</p></div><a class="text-link" href="#/catalog">${trackCourses.length} courses</a></div>
+            <div class="journey-carousel" role="region" aria-label="${track.title} courses">${trackCourses.map(courseCard).join("")}</div>
+          </section>`;
+        }).join("")}
+      </section>
+      <section class="cdx-band page-width" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <div class="cdx-steps">
+          <div><strong>1. Read</strong><p>One idea per short lesson, with a worked example you can run.</p></div>
+          <div><strong>2. Code</strong><p>Type in the built-in editor. Nothing to install.</p></div>
+          <div><strong>3. Check</strong><p>Your code is tested against the behaviour, not the wording.</p></div>
+          <div><strong>4. Continue</strong><p>Finish the lesson, earn XP, unlock the next chapter.</p></div>
+        </div>
       </section>`;
   }
 
