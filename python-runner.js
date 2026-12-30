@@ -12,7 +12,7 @@ async function ensurePyodide() {
     loadPromise = (async () => {
       const base = self.location.origin + (import.meta.env.BASE_URL || "/");
       const indexURL = new URL("pyodide/", base).href;
-      const mod = await import(new URL("pyodide/pyodide.mjs", base).href);
+      const mod = await import(/* @vite-ignore */ new URL("pyodide/pyodide.mjs", base).href);
       pyodide = await mod.loadPyodide({ indexURL });
       return pyodide;
     })();
