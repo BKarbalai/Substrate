@@ -1032,35 +1032,45 @@ for i in range(3):
     const sections = Array.isArray(node.sections) && node.sections.length
       ? node.sections
       : [{ heading: null, blocks: node.reading || [] }];
+    const drawerOpen = Boolean(taskState && taskState.syllabusOpen);
     return `
       <section class="lesson-page python-lesson">
         <div class="lesson-topbar">
-          <nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="#/paths/${path.id}">${escapeHtml(path.title)}</a> / <span>${escapeHtml(node.num || "")} ${escapeHtml(node.title || "")}</span></nav>
+          <nav class="lesson-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/paths/${path.id}">${escapeHtml(path.title)}</a>
+            <span aria-hidden="true">/</span>
+            <span>${escapeHtml(node.num || "")} ${escapeHtml(node.title || "")}</span>
+          </nav>
           <div class="lesson-progress"><span>Lesson ${index + 1} of ${path.lessons.length}</span><div class="progress-track" role="progressbar" aria-label="Lesson progress" aria-valuenow="${Math.round(((index + 1) / path.lessons.length) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(((index + 1) / path.lessons.length) * 100)}%"></span></div></div>
-          ${completed && path.lessons[index + 1] ? `<a class="button button-primary" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">Next lesson</a>` : completed ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
+          <span class="topbar-actions">
+            <button class="button button-secondary button-small" type="button" data-action="toggle-syllabus" aria-expanded="${drawerOpen}">Lessons</button>
+            ${completed && path.lessons[index + 1] ? `<a class="button button-primary button-small" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">Next lesson</a>` : completed ? `<a class="button button-primary button-small" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary button-small" type="button" disabled>Next</button>'}
+          </span>
         </div>
-        <div class="python-layout">
+        ${drawerOpen ? `<div class="syllabus-backdrop" data-action="close-syllabus"></div><div class="syllabus-drawer" role="dialog" aria-label="Course syllabus">
+          <div class="syllabus-drawer-head"><strong>${escapeHtml(path.title || "Course")}</strong><button class="syllabus-close" type="button" data-action="close-syllabus" aria-label="Close syllabus">×</button></div>
           ${pythonSidebarHtml(path, node.id)}
-          <div class="lesson-panes python-panes">
-            <section class="lesson-instructions reading-pane" aria-labelledby="lesson-title">
-              <div class="reading-scroll">
-                <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
-                <p class="lesson-prompt">${inlineRich(node.description || "")}</p>
-                ${sections.map((sec) => `${sec.heading ? `<h2>${escapeHtml(sec.heading)}</h2>` : ""}${pythonBlocksHtml(sec.blocks)}`).join("")}
-              </div>
-            </section>
-            <section class="lesson-workspace" aria-labelledby="workspace-title">
-              ${pythonExerciseHtml(node, path.id)}
-              <nav class="lesson-nav-footer" aria-label="Lesson navigation">
-                ${path.lessons[index - 1] ? `<a class="button button-secondary nav-prev" href="#/lesson/${path.id}/${path.lessons[index - 1].id}">Previous lesson</a>` : "<span></span>"}
-                <span class="lesson-breadcrumb">Lesson ${index + 1} of ${path.lessons.length}</span>
-                ${path.lessons[index + 1] ? `<a class="button button-primary nav-next" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">${completed ? "Next lesson" : "Next lesson"}</a>` : `<a class="button button-primary nav-next" href="#/paths/${path.id}">Course complete</a>`}
-              </nav>
-            </section>
-          </div>
+        </div>` : ""}
+        <div class="lesson-panes python-panes">
+          <section class="lesson-instructions reading-pane" aria-labelledby="lesson-title">
+            <div class="reading-scroll">
+              <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
+              <p class="lesson-prompt">${inlineRich(node.description || "")}</p>
+              ${sections.map((sec) => `${sec.heading ? `<h2>${escapeHtml(sec.heading)}</h2>` : ""}${pythonBlocksHtml(sec.blocks)}`).join("")}
+            </div>
+          </section>
+          <section class="lesson-workspace" aria-labelledby="workspace-title">
+            ${pythonExerciseHtml(node, path.id)}
+            <nav class="lesson-nav-footer" aria-label="Lesson navigation">
+              ${path.lessons[index - 1] ? `<a class="button button-secondary nav-prev" href="#/lesson/${path.id}/${path.lessons[index - 1].id}">Previous lesson</a>` : "<span></span>"}
+              <span class="lesson-breadcrumb">Lesson ${index + 1} of ${path.lessons.length}</span>
+              ${path.lessons[index + 1] ? `<a class="button button-primary nav-next" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">Next lesson</a>` : `<a class="button button-primary nav-next" href="#/paths/${path.id}">Course complete</a>`}
+            </nav>
+          </section>
         </div>
       </section>`;
   }
+
 
   let pythonWorker = null;
   let pythonRunSeq = 0;
@@ -1143,8 +1153,11 @@ for i in range(3):
       const test = typeof pythonExerciseTests !== "undefined" ? pythonExerciseTests[node.id] : null;
       taskState.python.busy = true;
       taskState.python.feedback = null;
+      taskState.python.code = code;
       render();
-      const result = await runPython(code, test, test ? "check" : "run");
+      const freshEditor = root.querySelector("[data-python-editor]");
+      const freshCode = freshEditor ? freshEditor.value : code;
+      const result = await runPython(freshCode, test, test ? "check" : "run");
       taskState.python.busy = false;
       taskState.python.output = result.stdout || "";
       taskState.python.error = result.error || "";
@@ -1165,6 +1178,7 @@ for i in range(3):
           ? result.error
           : (result.message || "Not quite yet. Check the output and try again.");
         taskState.python.feedback = { ok: false, msg };
+        taskState.python.correct = false;
       }
       render();
     }
@@ -1770,6 +1784,20 @@ for i in range(3):
       if (pre) {
         try { navigator.clipboard.writeText(pre.innerText); } catch { /* clipboard unavailable */ }
       }
+      return;
+    }
+
+    if (action === "toggle-syllabus") {
+      if (!taskState) return;
+      taskState.syllabusOpen = !taskState.syllabusOpen;
+      render();
+      return;
+    }
+
+    if (action === "close-syllabus") {
+      if (!taskState) return;
+      taskState.syllabusOpen = false;
+      render();
       return;
     }
 
