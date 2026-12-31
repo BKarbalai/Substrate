@@ -1,7 +1,8 @@
 /* ============================================================
    Substrate design tokens — edit here to re-theme the whole site.
-   Theme: "Paper" (editorial warm paper, deep forest accent).
-   Light values live here; dark values override at the end of file.
+   Theme: "Mono Graphite" (monochromatic; no accent colours).
+   Light values live in the block below; dark values override
+   at the end of this file under :root[data-theme="dark"].
    ============================================================ */
 :root {
   color-scheme: light;
@@ -9,26 +10,27 @@
   --display: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
-  --bg: #F6F3EC;
-  --surface: #FFFDF8;
-  --ink: #1A1A18;
-  --muted: #5C5A54;
-  --subtle: #8A8780;
-  --line: #E3DDCF;
-  --line-strong: #C9C2B2;
-  --accent: #2F4A3A;
-  --accent-hover: #243A2E;
-  --accent-ink: #F6F3EC;
-  --accent-text: #2F4A3A;
-  --accent2: #2F4A3A;
-  --accent2-hover: #243A2E;
-  --ok: #3E6B4F;
-  --ok-bg: #EAF0EA;
-  --err: #9B3B2E;
-  --err-bg: #F7ECE8;
-  --tint: #EFE9DC;
-  --xp: #2F4A3A;
-  --header-bg: rgb(246 243 236 / 92%);
+  --bg: #F5F5F5;
+  --surface: #FFFFFF;
+  --elevated: #EDEDED;
+  --ink: #111111;
+  --muted: #5E5E5E;
+  --subtle: #8A8A8A;
+  --line: #DDDDDD;
+  --line-strong: #B5B5B5;
+  --accent: #111111;
+  --accent-hover: #2A2A2A;
+  --accent-ink: #F5F5F5;
+  --accent-text: #111111;
+  --accent2: #111111;
+  --accent2-hover: #2A2A2A;
+  --ok: #111111;
+  --ok-bg: #EDEDED;
+  --err: #111111;
+  --err-bg: #EDEDED;
+  --tint: #EDEDED;
+  --xp: #111111;
+  --header-bg: rgb(245 245 245 / 92%);
 
   --r-sm: 4px;
   --r-md: 6px;
@@ -1051,41 +1053,42 @@ a.manual-title:hover { color: var(--accent); text-decoration: underline; text-un
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
-/* ---------- Dark mode (warm charcoal) ---------- */
+/* ---------- Dark mode (Mono Graphite) ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #161513;
-  --surface: #1E1C19;
-  --ink: #F0EBE0;
-  --muted: #A8A29A;
-  --subtle: #A8A29A;
-  --line: #2C2A26;
-  --line-strong: #454139;
-  --accent: #7FB069;
-  --accent-hover: #93C47D;
-  --accent-ink: #161513;
-  --accent-text: #A3C585;
-  --accent2: #7FB069;
-  --accent2-hover: #93C47D;
-  --tint: #24211D;
-  --ok: #A3C585;
-  --ok-bg: #1E2B1E;
-  --err: #E8A598;
-  --err-bg: #2E1E1A;
-  --xp: #A3C585;
-  --header-bg: rgb(22 21 19 / 92%);
+  --bg: #090909;
+  --surface: #191919;
+  --elevated: #242424;
+  --ink: #EEEEEE;
+  --muted: #A0A0A0;
+  --subtle: #777777;
+  --line: #2A2A2A;
+  --line-strong: #3D3D3D;
+  --accent: #EEEEEE;
+  --accent-hover: #FFFFFF;
+  --accent-ink: #090909;
+  --accent-text: #EEEEEE;
+  --accent2: #EEEEEE;
+  --accent2-hover: #FFFFFF;
+  --tint: #111111;
+  --ok: #EEEEEE;
+  --ok-bg: #242424;
+  --err: #EEEEEE;
+  --err-bg: #242424;
+  --xp: #EEEEEE;
+  --header-bg: rgb(9 9 9 / 92%);
 }
 :root[data-theme="dark"] .filter-chip.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 :root[data-theme="dark"] .auth-google { background: var(--ink); color: var(--bg); }
 :root[data-theme="dark"] .auth-google:hover { background: var(--line-strong); }
-:root[data-theme="dark"] .reading-table tbody tr:hover td { background: rgb(from var(--surface) r g b / 0.6); }
+:root[data-theme="dark"] .reading-table tbody tr:hover td { background: var(--elevated); }
 :root[data-theme="dark"] .button-primary { color: var(--bg); }
 :root[data-theme="dark"] .button-primary:hover { color: var(--bg); }
-:root[data-theme="dark"] .home-code pre { color: #C9C4B8; }
-:root[data-theme="dark"] .syn-kw { color: #A3C585; }
-:root[data-theme="dark"] .syn-str { color: #D8B98A; }
-:root[data-theme="dark"] .syn-num { color: #B8A9C9; }
-:root[data-theme="dark"] .syn-fn { color: #E7E2D5; }
+:root[data-theme="dark"] .home-code pre { color: #C9C9C9; }
+:root[data-theme="dark"] .syn-kw { color: #EEEEEE; }
+:root[data-theme="dark"] .syn-str { color: #A0A0A0; }
+:root[data-theme="dark"] .syn-num { color: #A0A0A0; }
+:root[data-theme="dark"] .syn-fn { color: #E7E7E7; }
 
 /* ---------- Python lesson (reading left, editor right) ---------- */
 
@@ -1441,11 +1444,11 @@ a.lesson-row:hover { background: var(--tint); }
   background: var(--surface);
 }
 .home-code-file { margin-bottom: 10px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
-.home-code pre { margin: 0; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: #3A3F4A; }
-.syn-kw { color: #2F4A3A; font-weight: 600; }
-.syn-str { color: #8A6D3B; }
-.syn-num { color: #6B5B73; }
-.syn-fn { color: #3E5641; }
+.home-code pre { margin: 0; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: var(--ink); }
+.syn-kw { color: var(--ink); font-weight: 600; }
+.syn-str { color: var(--muted); }
+.syn-num { color: var(--muted); }
+.syn-fn { color: var(--ink); }
 .home-world { max-width: 1080px; padding-block: 24px 8px; }
 .home-section-title {
   margin-bottom: 28px;
