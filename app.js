@@ -1,5 +1,6 @@
 import { substrateCourses } from "./courses.js";
 import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./supabase.js";
+import { pythonExerciseTests } from "./python-checker.js";
 
 (() => {
   const courses = Array.isArray(substrateCourses)
@@ -234,12 +235,12 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       const message = supabaseConfigurationError
         ? `Supabase configuration is invalid: ${supabaseConfigurationError}`
         : "Authentication is not configured yet. Add your Supabase project URL and publishable anon key to the local .env file, then restart the app.";
-      return `<section class="page-width page-section auth-page"><div class="auth-card"><p class="eyebrow">Account</p><h1>${title}</h1><p>${intro}</p><p class="auth-setup-notice" role="status">${escapeHtml(message)}</p></div></section>`;
+      return `<section class="page-width page-section auth-page"><div class="auth-card"><h1>${title}</h1><p>${intro}</p><p class="auth-setup-notice" role="status">${escapeHtml(message)}</p></div></section>`;
     }
     return `
       <section class="page-width page-section auth-page">
         <div class="auth-card">
-          <p class="eyebrow">Substrate account</p>
+          
           <h1>${title}</h1>
           <p class="auth-intro">${intro}</p>
           <form class="auth-form" data-auth-form="${page}" novalidate>
@@ -405,6 +406,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   function nodeState(path, node) {
     if (progress.completedLessons.includes(`${path.id}:${node.id}`)) return "completed";
     if (node.status !== "available") return "locked";
+    if (path.id === "python") return "current";
     return currentNode(path)?.id === node.id ? "current" : "locked";
   }
 
@@ -466,26 +468,26 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     const artwork = {
       python: `<svg class="course-brand-icon" viewBox="0.21 -0.077 110 110" aria-hidden="true"><linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="63.8159" y1="56.6829" x2="118.4934" y2="1.8225" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#387EB8"/> <stop offset="1" style="stop-color:#366994"/></linearGradient><path fill="url(#SVGID_1_)" d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z M40.273,8.392c2.662,0,4.813,2.15,4.813,4.813 c0,2.661-2.151,4.813-4.813,4.813s-4.813-2.151-4.813-4.813C35.46,10.542,37.611,8.392,40.273,8.392z"/><linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="97.0444" y1="21.6321" x2="155.6665" y2="-34.5308" gradientTransform="matrix(1 0 0 -1 -53.2974 66.4321)"> <stop offset="0" style="stop-color:#FFE052"/> <stop offset="1" style="stop-color:#FFC331"/></linearGradient><path fill="url(#SVGID_2_)" d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z M70.148,101.454c-2.662,0-4.813-2.151-4.813-4.813 s2.15-4.813,4.813-4.813c2.661,0,4.813,2.151,4.813,4.813S72.809,101.454,70.148,101.454z"/></svg>`,
       cpp: `<svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#00599C"><title>C++</title><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></svg>`,
-      github: `<span class="course-icon-tile"><svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>`,
+      github: `<span class="course-icon-tile"><svg class="course-brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="var(--surface)"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>`,
       "data-structures": `
         <svg viewBox="0 0 320 108" aria-hidden="true">
-          <path d="M84 55h68m16 0h68M118 33v44m84-44v44m-42-22V30" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>
-          <path d="m156 34 8-8 8 8" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="84" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-          <circle cx="160" cy="55" r="12" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>
-          <circle cx="236" cy="55" r="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-          <circle cx="118" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
-          <circle cx="118" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
-          <circle cx="202" cy="33" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
-          <circle cx="202" cy="77" r="8" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+          <path d="M84 55h68m16 0h68M118 33v44m84-44v44m-42-22V30" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round"/>
+          <path d="m156 34 8-8 8 8" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="84" cy="55" r="12" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="160" cy="55" r="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="236" cy="55" r="12" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="118" cy="33" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+          <circle cx="118" cy="77" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+          <circle cx="202" cy="33" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+          <circle cx="202" cy="77" r="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
         </svg>`,
       "digital-logic": `
         <svg viewBox="0 0 320 108" aria-hidden="true">
-          <path d="M42 36h48m-48 36h48m76-36h49m-49 36h49m48-36h36m-36 36h36" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M90 23h21a25 25 0 0 1 0 50H90Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
-          <path d="M166 23h21a25 25 0 0 1 0 50h-21Z" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
-          <circle cx="266" cy="54" r="13" fill="#fff" stroke="#0f766e" stroke-width="2"/>
-          <circle cx="42" cy="36" r="4" fill="#0f766e"/><circle cx="42" cy="72" r="4" fill="#0f766e"/>
+          <path d="M42 36h48m-48 36h48m76-36h49m-49 36h49m48-36h36m-36 36h36" stroke="var(--line-strong)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M90 23h21a25 25 0 0 1 0 50H90Z" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M166 23h21a25 25 0 0 1 0 50h-21Z" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="266" cy="54" r="13" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="42" cy="36" r="4" fill="var(--accent)"/><circle cx="42" cy="72" r="4" fill="var(--accent)"/>
         </svg>`,
     };
     const safeId = typeof courseId === "string" ? courseId : "course";
@@ -516,7 +518,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
           </div>
           ${percent === null ? "" : `<div class="course-progress"><div class="progress-label"><span>Progress</span><span>${percent}%</span></div><div class="progress-track" role="progressbar" aria-label="${escapeHtml(title)} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div></div>`}
           ${available
-            ? `<a class="button button-primary button-card" href="${href}">${startText}<span aria-hidden="true">→</span></a>`
+            ? `<a class="button button-primary button-card" href="${href}">${startText}</a>`
             : `<button class="button button-secondary button-card" type="button" disabled>${startText}</button>`}
         </div>
       </article>`;
@@ -528,28 +530,28 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <title id="hero-art-title">A friendly code editor with a working circuit preview</title>
         <circle cx="520" cy="80" r="130" fill="#dbeafe"/>
         <circle cx="120" cy="360" r="110" fill="#e0e7ff"/>
-        <rect x="90" y="70" width="460" height="300" rx="24" fill="#ffffff" stroke="#e5e5ea" stroke-width="2"/>
-        <rect x="90" y="70" width="460" height="52" rx="24" fill="#f5f5f7"/>
-        <rect x="90" y="98" width="460" height="24" fill="#f5f5f7"/>
-        <circle cx="122" cy="96" r="7" fill="#ff5f57"/><circle cx="146" cy="96" r="7" fill="#febc2e"/><circle cx="170" cy="96" r="7" fill="#28c840"/>
-        <rect x="196" y="88" width="120" height="16" rx="8" fill="#e5e5ea"/>
+        <rect x="90" y="70" width="460" height="300" rx="24" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="90" y="70" width="460" height="52" rx="24" fill="var(--bg)"/>
+        <rect x="90" y="98" width="460" height="24" fill="var(--bg)"/>
+        <circle cx="122" cy="96" r="7" fill="var(--muted)"/><circle cx="146" cy="96" r="7" fill="var(--line-strong)"/><circle cx="170" cy="96" r="7" fill="var(--accent)"/>
+        <rect x="196" y="88" width="120" height="16" rx="8" fill="var(--line)"/>
         <g font-family="ui-monospace, Menlo, monospace" font-size="17">
-          <text x="120" y="166" fill="#7c3aed">def</text><text x="168" y="166" fill="#1d1d1f">hello</text><text x="240" y="166" fill="#1d1d1f">():</text>
-          <text x="150" y="202" fill="#0071e3">print</text><text x="212" y="202" fill="#1d1d1f">(</text><text x="224" y="202" fill="#e93d82">"you built this!"</text><text x="382" y="202" fill="#1d1d1f">)</text>
-          <text x="120" y="248" fill="#0f766e">result</text><text x="196" y="248" fill="#1d1d1f">=</text><text x="224" y="248" fill="#f59e0b">True</text>
+          <text x="120" y="166" fill="var(--accent)">def</text><text x="168" y="166" fill="var(--ink)">hello</text><text x="240" y="166" fill="var(--ink)">():</text>
+          <text x="150" y="202" fill="var(--accent)">print</text><text x="212" y="202" fill="var(--ink)">(</text><text x="224" y="202" fill="var(--muted)">"you built this!"</text><text x="382" y="202" fill="var(--ink)">)</text>
+          <text x="120" y="248" fill="var(--accent)">result</text><text x="196" y="248" fill="var(--ink)">=</text><text x="224" y="248" fill="var(--muted)">True</text>
         </g>
-        <rect x="120" y="282" width="150" height="34" rx="17" fill="#0071e3"/>
-        <path d="M139 299l10-10 10 10-10 10z" fill="#fff" transform="translate(0,-10)"/>
-        <text x="172" y="304" fill="#fff" font-family="Inter, sans-serif" font-size="15" font-weight="600">Run it</text>
-        <rect x="330" y="150" width="180" height="150" rx="18" fill="#f0fdf9" stroke="#ccfbf1" stroke-width="2"/>
-        <path d="M360 190h36m-36 36h36m30-36h28m-28 36h28m28-18h24" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
-        <path d="M396 178h12a14 14 0 0 1 0 28h-12z" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
-        <path d="M466 178h12a14 14 0 0 1 0 28h-12z" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
-        <circle cx="522" cy="192" r="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
-        <rect x="356" y="252" width="128" height="24" rx="12" fill="#0f766e"/>
-        <text x="420" y="268" fill="#fff" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Circuit works</text>
-        <circle cx="566" cy="236" r="30" fill="#0071e3"/><path d="M560 224l20 12-20 12z" fill="#fff"/>
-        <rect x="56" y="300" width="92" height="92" rx="24" fill="#111"/><text x="102" y="356" fill="#fff" font-family="ui-monospace, monospace" font-size="30" font-weight="700" text-anchor="middle">C++</text>
+        <rect x="120" y="282" width="150" height="34" rx="17" fill="var(--accent)"/>
+        <path d="M139 299l10-10 10 10-10 10z" fill="var(--surface)" transform="translate(0,-10)"/>
+        <text x="172" y="304" fill="var(--surface)" font-family="Inter, sans-serif" font-size="15" font-weight="600">Run it</text>
+        <rect x="330" y="150" width="180" height="150" rx="18" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+        <path d="M360 190h36m-36 36h36m30-36h28m-28 36h28m28-18h24" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M396 178h12a14 14 0 0 1 0 28h-12z" fill="var(--tint)" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M466 178h12a14 14 0 0 1 0 28h-12z" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="522" cy="192" r="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+        <rect x="356" y="252" width="128" height="24" rx="12" fill="var(--accent)"/>
+        <text x="420" y="268" fill="var(--surface)" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Circuit works</text>
+        <circle cx="566" cy="236" r="30" fill="var(--accent)"/><path d="M560 224l20 12-20 12z" fill="var(--surface)"/>
+        <rect x="56" y="300" width="92" height="92" rx="24" fill="#111"/><text x="102" y="356" fill="var(--surface)" font-family="ui-monospace, monospace" font-size="30" font-weight="700" text-anchor="middle">C++</text>
       </svg>`;
   }
 
@@ -559,63 +561,51 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       { id: "ECE", title: "Electronics & ECE", note: "Logic gates, circuits, and the ideas underneath." },
     ];
     const digitalLogic = courseById("digital-logic");
-    const nextLesson = digitalLogic ? currentNode(digitalLogic) : null;
-    const availableCount = digitalLogic
-      ? (Array.isArray(digitalLogic.lessons) ? digitalLogic.lessons : []).filter((l) => l && l.status === "available").length
-      : 0;
+    const pythonCourse = courseById("python");
+    const nextPy = pythonCourse ? currentNode(pythonCourse) : null;
+    const nextDl = digitalLogic ? currentNode(digitalLogic) : null;
     return `
-      <section class="statement page-width">
-        <p class="manual-note">Substrate — a manual for making things</p>
-        <h1>Learn to code and build <em>real things</em></h1>
-        <p class="statement-lede">Short lessons, worked examples, and exercises you check against the truth — not against a teacher’s mood. Start today with binary numbers; end with a working circuit.</p>
-        <p class="statement-cta"><a class="button button-primary" href="#/paths/digital-logic">Start with Digital Logic</a> <a class="text-link" href="#/catalog">All courses</a></p>
-      </section>
-      <section class="paper-section page-width" aria-labelledby="paths-heading">
-        <div class="paper-two-col">
-          <div>
-            <h2 id="paths-heading">Two tracks, one toolbox</h2>
-            <p class="paper-note">Code and circuits are the same discipline seen from two ends. Pick a track; the other track’s courses stay open to you.</p>
-            ${tracks.map((track) => {
-              const trackCourses = courses.filter((course) => course.track === track.id);
-              if (!trackCourses.length) return "";
-              return `<section class="paper-aside-block" aria-labelledby="track-${track.id}">
-                <h3 id="track-${track.id}">${track.title}</h3>
-                <p>${track.note}</p>
-                <p class="paper-meta">${trackCourses.length} courses · ${trackCourses.filter((c) => c.status === "available").length} available now</p>
-              </section>`;
-            }).join("")}
+      <section class="cdx-hero page-width">
+        <div class="cdx-hero-copy">
+          <h1>Start your<br>coding adventure</h1>
+          <p class="cdx-hero-sub">The most fun and beginner-friendly way to learn to code. Short lessons, real exercises, instant feedback.</p>
+          <p class="cdx-hero-cta">
+            ${nextPy ? `<a class="button button-primary" href="#/lesson/python/${nextPy.id}">Start Python</a>` : `<a class="button button-primary" href="#/paths/python">Start Python</a>`}
+            ${nextDl ? `<a class="button button-secondary" href="#/lesson/digital-logic/${nextDl.id}">Try Digital Logic</a>` : ""}
+          </p>
+          <p class="cdx-hero-meta">${progress.xp} XP · ${progress.streak} day streak · ${progress.completedLessons.length} lesson${progress.completedLessons.length === 1 ? "" : "s"} complete</p>
+        </div>
+        <div class="cdx-hero-art" aria-hidden="true">
+          <div class="cdx-window">
+            <div class="cdx-window-bar"><span></span><span></span><span></span><em>hello.py</em></div>
+            <pre>print("Hello, world!")
+
+name = "explorer"
+for i in range(3):
+    print(f"Chapter {i + 1}: coding")</pre>
           </div>
-          <aside class="paper-aside" aria-label="Where to begin">
-            <p class="aside-label">Begin here</p>
-            ${digitalLogic ? `
-              <p class="aside-title">${escapeHtml(digitalLogic.title || "Digital Logic")}</p>
-              <p>${escapeHtml(digitalLogic.description || "")}</p>
-              <p class="paper-meta">${escapeHtml(courseValue(digitalLogic.lessonCount))} lessons · ${availableCount} available · ${escapeHtml(courseValue(digitalLogic.totalHours))} hrs</p>
-              ${nextLesson ? `<p><a class="button button-primary" href="#/lesson/${digitalLogic.id}/${nextLesson.id}">First lesson: ${escapeHtml(nextLesson.title || "")}</a></p>` : ""}
-            ` : ""}
-            <p class="paper-meta">Free. No account needed for the first lessons.</p>
-          </aside>
+          <div class="cdx-badge-chip">+25 XP</div>
         </div>
       </section>
-      <section class="paper-section page-width" aria-labelledby="catalogue-heading">
-        <h2 id="catalogue-heading">The catalogue</h2>
-        <p class="paper-note">Numbered, as listed in the manual. Select a number to open the course.</p>
-        <ol class="manual-list">
-          ${courses.map((course, idx) => {
-            const percent = courseProgress(course);
-            const available = course.status === "available";
-            const meta = `${courseValue(course.lessonCount)} lessons · ${courseValue(course.totalHours)} hrs · ${escapeHtml(course.level || "Level to be announced")}`;
-            return `<li class="manual-item">
-              <span class="manual-num">${String(idx + 1).padStart(2, "0")}</span>
-              <span class="manual-main">
-                ${available ? `<a class="manual-title" href="#/paths/${course.id}">${escapeHtml(course.title || "Course")}</a>` : `<span class="manual-title is-soon">${escapeHtml(course.title || "Course")}</span>`}
-                <span class="manual-desc">${escapeHtml(course.description || "Course details will be added soon.")}</span>
-                ${percent !== null && percent > 0 ? `<span class="manual-bar" role="progressbar" aria-label="${escapeHtml(course.title || "Course")} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></span><span class="manual-meta">${meta} · ${percent}% complete</span>` : `<span class="manual-meta">${meta}${available ? "" : " · coming soon"}</span>`}
-              </span>
-              ${available ? `<a class="manual-open" href="#/paths/${course.id}" aria-label="Open ${escapeHtml(course.title || "course")}">Open</a>` : ""}
-            </li>`;
-          }).join("")}
-        </ol>
+      <section class="page-width" aria-labelledby="tracks-heading">
+        <h2 id="tracks-heading" class="cdx-section-title">Choose your world</h2>
+        ${tracks.map((track) => {
+          const trackCourses = courses.filter((course) => course.track === track.id);
+          if (!trackCourses.length) return "";
+          return `<section class="journey-row" aria-labelledby="track-${track.id}">
+            <div class="journey-row-heading"><div><h3 id="track-${track.id}">${track.title}</h3><p>${track.note}</p></div><a class="text-link" href="#/catalog">${trackCourses.length} courses</a></div>
+            <div class="journey-carousel" role="region" aria-label="${track.title} courses">${trackCourses.map(courseCard).join("")}</div>
+          </section>`;
+        }).join("")}
+      </section>
+      <section class="cdx-band page-width" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <div class="cdx-steps">
+          <div><strong>1. Read</strong><p>One idea per short lesson, with a worked example you can run.</p></div>
+          <div><strong>2. Code</strong><p>Type in the built-in editor. Nothing to install.</p></div>
+          <div><strong>3. Check</strong><p>Your code is tested against the behaviour, not the wording.</p></div>
+          <div><strong>4. Continue</strong><p>Finish the lesson, earn XP, unlock the next chapter.</p></div>
+        </div>
       </section>`;
   }
 
@@ -630,7 +620,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       : courses.filter((course) => typeof course.track === "string" && course.track.toLowerCase() === selectedFilter);
     return `
       <section class="page-width page-section">
-        <div class="page-heading"><div><p class="eyebrow">Courses</p><h1>The catalogue</h1><p>Five courses, numbered. Open one to see its lessons.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
+        <div class="page-heading"><div><h1>The catalogue</h1><p>Five courses, numbered. Open one to see its lessons.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
         <div class="filter-row" role="group" aria-label="Filter courses">
           ${filters.map((filter) => `<button class="filter-chip ${selectedFilter === filter.id ? "active" : ""}" type="button" data-action="filter" data-filter="${filter.id}" aria-pressed="${selectedFilter === filter.id}">${filter.label}</button>`).join("")}
         </div>
@@ -638,6 +628,98 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <div class="course-grid">${visible.map(courseCard).join("")}</div>
       </section>`;
   }
+
+  function courseUnits(path) {
+    const lessons = Array.isArray(path.lessons) ? path.lessons : [];
+    if (Array.isArray(path.units) && path.units.length) {
+      return path.units.map((u) => ({
+        id: u.id,
+        title: u.title,
+        lessons: u.lessonIds.map((id) => lessons.find((l) => l.id === id)).filter(Boolean),
+      }));
+    }
+    if (path.id === "digital-logic") {
+      const byDay = new Map();
+      lessons.forEach((lesson) => {
+        const day = Number.isFinite(lesson.day) ? lesson.day : 1;
+        if (!byDay.has(day)) byDay.set(day, []);
+        byDay.get(day).push(lesson);
+      });
+      return [...byDay.entries()].sort((a, b) => a[0] - b[0]).map(([day, ls]) => ({
+        id: `day-${day}`,
+        title: `Day ${day}`,
+        lessons: ls,
+      }));
+    }
+    return lessons.length ? [{ id: "all", title: null, lessons }] : [];
+  }
+
+  function renderCourseOverview(pathId) {
+    const path = courseById(pathId);
+    if (!path) return renderNotFound();
+    const percent = completionPercent(path);
+    const next = currentNode(path);
+    const units = courseUnits(path);
+    const allLessons = units.flatMap((u) => u.lessons);
+    const availableCount = allLessons.filter((l) => l.status === "available").length;
+    const doneCount = allLessons.filter((l) => progress.completedLessons.includes(lessonKey(path, l))).length;
+    const isPython = path.id === "python";
+    return `
+      <section class="course-overview page-width">
+        <header class="course-hero">
+          <p class="course-hero-kicker">${escapeHtml(courseTrackLabel(path.track))}</p>
+          <h1>${escapeHtml(path.title || "Course")}</h1>
+          <p class="course-hero-desc">${escapeHtml(path.description || "Course details will be added soon.")}</p>
+          <div class="course-hero-meta">
+            <span>${units.length} chapters</span>
+            <span>${allLessons.length} lessons</span>
+            <span>${escapeHtml(courseValue(path.totalHours))} hours</span>
+            <span>${escapeHtml(path.level || "Beginner")}</span>
+          </div>
+          <div class="course-hero-action">
+            <div class="course-hero-progress">
+              <div class="progress-label"><span>Your progress</span><span>${doneCount} of ${availableCount || allLessons.length} · ${percent}%</span></div>
+              <div class="progress-track large" role="progressbar" aria-label="Course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div>
+            </div>
+            ${next ? `<a class="button ${isPython ? "button-primary" : "button-primary"} cdx-resume" href="#/lesson/${path.id}/${next.id}">${doneCount ? "Resume learning" : "Start learning"}</a>` : '<p class="completion-note">All available lessons complete.</p>'}
+          </div>
+        </header>
+        <div class="chapter-list">
+          ${units.map((unit, ui) => {
+            const unitDone = unit.lessons.filter((l) => progress.completedLessons.includes(lessonKey(path, l))).length;
+            const unitPct = unit.lessons.length ? Math.round((unitDone / unit.lessons.length) * 100) : 0;
+            return `<section class="chapter" aria-labelledby="chapter-${unit.id}">
+              <div class="chapter-head">
+                <div>
+                  ${unit.title ? `<h2 id="chapter-${unit.id}">${escapeHtml(unit.title)}</h2>` : `<h2 id="chapter-${unit.id}">Lessons</h2>`}
+                  <p>${unitDone} of ${unit.lessons.length} complete</p>
+                </div>
+                <span class="chapter-pct">${unitPct}%</span>
+              </div>
+              <div class="chapter-progress"><div class="progress-track" role="progressbar" aria-label="${escapeHtml(unit.title || "Chapter")} progress" aria-valuenow="${unitPct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${unitPct}%"></span></div></div>
+              <ol class="chapter-lessons">
+                ${unit.lessons.map((lesson) => {
+                  const done = progress.completedLessons.includes(lessonKey(path, lesson));
+                  const isCurrent = next && next.id === lesson.id;
+                  const isSoon = lesson.status === "coming soon";
+                  const mins = Number.isFinite(lesson.minutes) ? `${lesson.minutes} min` : "";
+                  const num = lesson.num || "";
+                  const inner = `<span class="lesson-state ${done ? "is-done" : isCurrent ? "is-current" : isSoon ? "is-locked" : ""}" aria-hidden="true">${done ? "✓" : isSoon ? "" : ""}</span><span class="lesson-main"><span class="lesson-title">${escapeHtml(num ? `${num} ` : "")}${escapeHtml(lesson.title || "Lesson")}</span><span class="lesson-meta">${mins}${isSoon ? "Coming soon" : done ? "Completed" : isCurrent ? "Up next" : "Not started"}</span></span>`;
+                  return `<li>${isSoon ? `<span class="lesson-row is-soon">${inner}</span>` : `<a class="lesson-row" href="#/lesson/${path.id}/${lesson.id}">${inner}</a>`}</li>`;
+                }).join("")}
+              </ol>
+            </section>`;
+          }).join("")}
+          ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="chapter" aria-labelledby="bonus-heading">
+            <div class="chapter-head"><div><h2 id="bonus-heading">Bonus lessons</h2><p>Optional extras — not required for the certificate.</p></div></div>
+            <ol class="chapter-lessons">
+              ${path.bonusLessons.map((lesson) => `<li><span class="lesson-row is-soon"><span class="lesson-state" aria-hidden="true"></span><span class="lesson-main"><span class="lesson-title">${escapeHtml(lesson.title || "Bonus lesson")}</span><span class="lesson-meta">${Number.isFinite(lesson.minutes) ? `${lesson.minutes} min,` : ""} Coming soon</span></span></span></li>`).join("")}
+            </ol>
+          </section>` : ""}
+        </div>
+      </section>`;
+  }
+
 
   function renderPath(pathId) {
     const path = courseById(pathId);
@@ -654,7 +736,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       <section class="page-width page-section">
         <a class="back-link" href="#/">← Home</a>
         <div class="path-heading">
-          <div><p class="eyebrow">${escapeHtml(courseTrackLabel(path.track))} / Learning path</p><h1>${escapeHtml(path.title || "Course details coming soon")}</h1><p>${escapeHtml(path.description || "Course details will be added soon.")}</p></div>
+          <div><h1>${escapeHtml(path.title || "Course details coming soon")}</h1><p>${escapeHtml(path.description || "Course details will be added soon.")}</p></div>
           <div class="path-progress-card"><div class="progress-label"><strong>Course progress</strong><span>${completedCount} of ${availableLessons.length || escapeHtml(courseValue(path.lessonCount))} available lessons</span></div><div class="progress-track large" role="progressbar" aria-label="Course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div><p>${escapeHtml(courseCardDetails(path))}</p></div>
         </div>
         <div class="map-layout">
@@ -667,22 +749,22 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
               return `<article class="map-node ${state}">
                 <div class="node-rail"><span class="node-circle">${state === "completed" ? "✓" : isComingSoon ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>' : String(index + 1).padStart(2, "0")}</span>${index < lessons.length - 1 ? '<span class="node-connector"></span>' : ""}</div>
                 <div class="node-card">
-                  <div class="node-meta"><span class="badge ${state === "completed" ? "badge-complete" : state === "current" ? "badge-live" : "badge-locked"}">${state === "locked" && isComingSoon ? "Coming soon" : state}</span><span>Day ${Number.isFinite(lesson.day) ? lesson.day : "TBD"} · ${escapeHtml(type)} · ${Number.isFinite(lesson.minutes) ? lesson.minutes : "Time to be announced"} min · ${Number.isFinite(lesson.xp) ? lesson.xp : xpPerLesson} XP</span></div>
+                  <div class="node-meta"><span class="badge ${state === "completed" ? "badge-complete" : state === "current" ? "badge-live" : "badge-locked"}">${state === "locked" && isComingSoon ? "Coming soon" : state}</span><span>Day ${Number.isFinite(lesson.day) ? lesson.day : "TBD"}, ${escapeHtml(type)}, ${Number.isFinite(lesson.minutes) ? lesson.minutes : "Time to be announced"} min, ${Number.isFinite(lesson.xp) ? lesson.xp : xpPerLesson} XP</span></div>
                   <h2>${escapeHtml(lesson.title || `Lesson ${index + 1}`)}</h2>
                   <p>${escapeHtml(lesson.description || "Lesson details will be added soon.")}</p>
                   ${isComingSoon
                     ? '<div class="notify-row"><span class="node-action">This lesson is not available yet.</span><button class="button button-secondary button-card" type="button" disabled>Notify me</button></div>'
                     : state === "locked"
                       ? '<span class="node-action">Complete the previous lesson to unlock</span>'
-                      : `<a class="text-link" href="${href}">${state === "completed" ? "Review lesson" : "Continue lesson"} <span aria-hidden="true">→</span></a>`}
+                      : `<a class="text-link" href="${href}">${state === "completed" ? "Review lesson" : "Continue lesson"} </a>`}
                 </div>
               </article>`;
-            }).join("") : `<div class="empty-state course-outline-notice"><p class="eyebrow">Learning path</p><h2>Lesson outline coming soon</h2><p>The Digital Logic path is listed as ${lessonCount} lessons. The lesson titles and descriptions will appear here once the course outline is added.</p></div>`}
+            }).join("") : `<div class="empty-state course-outline-notice"><h2>Lesson outline coming soon</h2><p>The Digital Logic path is listed as ${lessonCount} lessons. The lesson titles and descriptions will appear here once the course outline is added.</p></div>`}
             ${lessons.some((lesson) => lesson.status === "coming soon") ? '<p class="notify-disclaimer">Notify me sign-ups are not active yet; no email addresses are collected.</p>' : ""}
-            ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="bonus-lessons"><p class="eyebrow">Bonus lessons · separate from the ${escapeHtml(courseValue(path.lessonCount))}</p>${path.bonusLessons.map((lesson) => `<article class="bonus-lesson"><span class="badge badge-soon">Coming soon</span><h2>${escapeHtml(lesson.title || "Bonus lesson")}</h2><p>${escapeHtml(lesson.description || "Bonus lesson details will be added soon.")}</p>${Number.isFinite(lesson.minutes) ? `<p class="bonus-meta">${lesson.minutes} min</p>` : ""}</article>`).join("")}</section>` : ""}
+            ${Array.isArray(path.bonusLessons) && path.bonusLessons.length ? `<section class="bonus-lessons">${path.bonusLessons.map((lesson) => `<article class="bonus-lesson"><span class="badge badge-soon">Coming soon</span><h2>${escapeHtml(lesson.title || "Bonus lesson")}</h2><p>${escapeHtml(lesson.description || "Bonus lesson details will be added soon.")}</p>${Number.isFinite(lesson.minutes) ? `<p class="bonus-meta">${lesson.minutes} min</p>` : ""}</article>`).join("")}</section>` : ""}
           </div>
           <aside class="path-sidebar">
-            <p class="eyebrow">Your progress</p>
+            
             <strong class="sidebar-xp">${progress.xp} XP</strong>
             <p>Each lesson is worth ${Number.isFinite(lessons[0]?.xp) ? lessons[0].xp : xpPerLesson} XP.</p>
             <div class="level-pill">${getLevel().name} level</div>
@@ -713,6 +795,14 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       }
       if (task.type === "kmap") taskState.kmap[idx] = { groups: [[]] };
     });
+    const exercise = node.exercise && typeof node.exercise === "object" ? node.exercise : null;
+    taskState.python = {
+      code: exercise && typeof exercise.starter === "string" && exercise.starter.trim() ? exercise.starter : "# Write your solution here\n",
+      output: undefined,
+      error: "",
+      feedback: null,
+      busy: false,
+    };
   }
 
   function readingBlocksHtml(blocks) {
@@ -830,17 +920,289 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
       </article>`;
   }
 
+  function pythonBlocksHtml(blocks) {
+    return (Array.isArray(blocks) ? blocks : []).map((block) => {
+      if (typeof block === "string") return `<p>${inlineRich(block)}</p>`;
+      if (block && typeof block.p === "string") return `<p>${inlineRich(block.p)}</p>`;
+      if (block && Array.isArray(block.list)) {
+        return `<ul class="reading-list">${block.list.map((item) => `<li>${inlineRich(item)}</li>`).join("")}</ul>`;
+      }
+      if (block && typeof block.code === "string") {
+        return `<div class="code-block"><pre><code class="language-python">${highlightPython(block.code)}</code></pre><button class="button button-secondary button-small code-copy" type="button" data-action="copy-code">Copy</button></div>`;
+      }
+      if (block && typeof block.output === "string") {
+        return `<p class="output-label">Output</p><pre class="output-block">${escapeHtml(block.output)}</pre>`;
+      }
+      if (block && Array.isArray(block.table)) {
+        return readingBlocksHtml([block]);
+      }
+      return "";
+    }).join("");
+  }
+
+  function inlineRich(text) {
+    let html = escapeHtml(String(text ?? ""));
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    return html;
+  }
+
+  function highlightPython(code) {
+    let html = escapeHtml(code);
+    // strings
+    html = html.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="tok-string">$1</span>');
+    // comments (whole-line and trailing)
+    html = html.replace(/(^|\n)([ \t]*#.*)$/gm, '$1<span class="tok-comment">$2</span>');
+    // keywords
+    html = html.replace(/\b(def|return|if|elif|else|for|while|in|import|from|as|class|try|except|with|pass|break|continue|lambda|yield|raise|assert|and|or|not|is|None|True|False)\b/g, '<span class="tok-keyword">$1</span>');
+    // numbers
+    html = html.replace(/\b(\d+\.\d+|\d+)\b/g, '<span class="tok-number">$1</span>');
+    // builtins
+    html = html.replace(/\b(print|len|range|int|float|str|bool|list|dict|set|tuple|sum|min|max|abs|round|sorted|enumerate|zip|type|input|open|super|isinstance|callable)\b/g, '<span class="tok-builtin">$1</span>');
+    return html;
+  }
+
+  function pythonSidebarHtml(course, currentId) {
+    const lessons = Array.isArray(course.lessons) ? course.lessons : [];
+    const units = Array.isArray(course.units) && course.units.length ? course.units : null;
+    const completed = (id) => progress.completedLessons.includes(`${course.id}:${id}`);
+    const doneCount = lessons.filter((l) => completed(l.id)).length;
+    let body = "";
+    if (units) {
+      body = units.map((u) => {
+        const unitLessons = u.lessonIds.map((id) => lessons.find((l) => l.id === id)).filter(Boolean);
+        const isOpen = unitLessons.some((l) => l.id === currentId);
+        return `<details class="unit-group" ${isOpen ? "open" : ""}>
+          <summary>${escapeHtml(u.title)}</summary>
+          <ul class="unit-lessons">
+            ${unitLessons.map((l) => `<li><a href="#/lesson/${course.id}/${l.id}" class="${l.id === currentId ? "is-current" : ""} ${completed(l.id) ? "is-done" : ""}"><span class="lesson-check" aria-hidden="true">${completed(l.id) ? "✓" : ""}</span><span>${escapeHtml(l.num ? `${l.num} ` : "")}${escapeHtml(l.title)}</span></a></li>`).join("")}
+          </ul>
+        </details>`;
+      }).join("");
+    } else {
+      body = `<ul class="unit-lessons">${lessons.map((l) => `<li><a href="#/lesson/${course.id}/${l.id}" class="${l.id === currentId ? "is-current" : ""} ${completed(l.id) ? "is-done" : ""}"><span>${escapeHtml(l.title)}</span></a></li>`).join("")}</ul>`;
+    }
+    return `<aside class="course-sidebar" aria-label="Course lessons">
+      <p class="sidebar-course-title">${escapeHtml(course.title || "Course")}</p>
+      <p class="sidebar-progress-text">${doneCount} of ${lessons.length} complete</p>
+      <div class="progress-track" role="progressbar" aria-label="Course completion" aria-valuenow="${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}" aria-valuemin="0" aria-valuemax="100"><span style="width:${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}%"></span></div>
+      ${body}
+    </aside>`;
+  }
+
+  function pythonExerciseHtml(node, courseId) {
+    const exercise = node.exercise || {};
+    const state = taskState?.python || {};
+    const starter = typeof exercise.starter === "string" && exercise.starter.trim() ? exercise.starter : "# Write your solution here\n";
+    const codeValue = typeof state.code === "string" ? state.code : starter;
+    const promptHtml = inlineRich(exercise.prompt || "Write the Python code for this exercise.");
+    const lines = codeValue.split("\n").length;
+    const gutter = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+    return `<section class="exercise-panel" aria-labelledby="exercise-title">
+      <h2 id="exercise-title">Try it yourself</h2>
+      <div class="exercise-prompt">${promptHtml}</div>
+      <div class="editor-shell">
+        <div class="editor-toolbar">
+          <span class="editor-label">main.py</span>
+          <span class="editor-actions">
+            <button class="button button-secondary button-small" type="button" data-action="reset-code">Reset</button>
+            <button class="button button-secondary button-small" type="button" data-action="run-python" ${state.busy ? "disabled" : ""}>Run</button>
+            <button class="button button-primary button-small" type="button" data-action="submit-python" ${state.busy ? "disabled" : ""}>Submit answer</button>
+          </span>
+        </div>
+        <div class="editor-body">
+          <pre class="editor-gutter" aria-hidden="true">${gutter}</pre>
+          <textarea id="python-editor" class="python-editor" data-python-editor spellcheck="false" aria-label="Python editor" wrap="off">${escapeHtml(codeValue)}</textarea>
+        </div>
+      </div>
+      <div class="output-terminal" id="python-output" role="status" aria-live="polite">
+        ${state.busy ? "Running…" : state.output !== undefined ? `<pre>${escapeHtml(state.output || "")}</pre>` : '<p class="output-placeholder">Press Run to see the output here.</p>'}
+        ${state.error ? `<pre class="output-error">${escapeHtml(state.error)}</pre>` : ""}
+      </div>
+      ${state.feedback ? `<div class="task-feedback ${state.feedback.ok ? "is-correct" : "is-incorrect"}" role="status"><pre>${escapeHtml(state.feedback.msg)}</pre></div>` : ""}
+      ${state.correct ? '<p class="task-complete-note">Exercise complete. Lesson finished.</p>' : ""}
+      ${exercise.hint ? `<div class="exercise-hint"><strong>Hint:</strong> <span>${inlineRich(exercise.hint)}</span></div>` : ""}
+      ${exercise.expected ? `<details class="exercise-expected"><summary>Expected output</summary><pre>${escapeHtml(exercise.expected)}</pre></details>` : ""}
+    </section>`;
+  }
+
+  function renderPythonLesson(path, node) {
+    const index = path.lessons.findIndex((item) => item.id === node.id);
+    const completed = progress.completedLessons.includes(lessonKey(path, node));
+    const sections = Array.isArray(node.sections) && node.sections.length
+      ? node.sections
+      : [{ heading: null, blocks: node.reading || [] }];
+    const drawerOpen = Boolean(taskState && taskState.syllabusOpen);
+    return `
+      <section class="lesson-page python-lesson">
+        <div class="lesson-topbar">
+          <nav class="lesson-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/paths/${path.id}">${escapeHtml(path.title)}</a>
+            <span aria-hidden="true">/</span>
+            <span>${escapeHtml(node.num || "")} ${escapeHtml(node.title || "")}</span>
+          </nav>
+          <div class="lesson-progress"><span>Lesson ${index + 1} of ${path.lessons.length}</span><div class="progress-track" role="progressbar" aria-label="Lesson progress" aria-valuenow="${Math.round(((index + 1) / path.lessons.length) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(((index + 1) / path.lessons.length) * 100)}%"></span></div></div>
+          <span class="topbar-actions">
+            <button class="button button-secondary button-small" type="button" data-action="toggle-syllabus" aria-expanded="${drawerOpen}">Lessons</button>
+            ${completed && path.lessons[index + 1] ? `<a class="button button-primary button-small" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">Next lesson</a>` : completed ? `<a class="button button-primary button-small" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary button-small" type="button" disabled>Next</button>'}
+          </span>
+        </div>
+        ${drawerOpen ? `<div class="syllabus-backdrop" data-action="close-syllabus"></div><div class="syllabus-drawer" role="dialog" aria-label="Course syllabus">
+          <div class="syllabus-drawer-head"><strong>${escapeHtml(path.title || "Course")}</strong><button class="syllabus-close" type="button" data-action="close-syllabus" aria-label="Close syllabus">×</button></div>
+          ${pythonSidebarHtml(path, node.id)}
+        </div>` : ""}
+        <div class="lesson-panes python-panes">
+          <section class="lesson-instructions reading-pane" aria-labelledby="lesson-title">
+            <div class="reading-scroll">
+              <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
+              <p class="lesson-prompt">${inlineRich(node.description || "")}</p>
+              ${sections.map((sec) => `${sec.heading ? `<h2>${escapeHtml(sec.heading)}</h2>` : ""}${pythonBlocksHtml(sec.blocks)}`).join("")}
+            </div>
+          </section>
+          <section class="lesson-workspace" aria-labelledby="workspace-title">
+            ${pythonExerciseHtml(node, path.id)}
+            <nav class="lesson-nav-footer" aria-label="Lesson navigation">
+              ${path.lessons[index - 1] ? `<a class="button button-secondary nav-prev" href="#/lesson/${path.id}/${path.lessons[index - 1].id}">Previous lesson</a>` : "<span></span>"}
+              <span class="lesson-breadcrumb">Lesson ${index + 1} of ${path.lessons.length}</span>
+              ${path.lessons[index + 1] ? `<a class="button button-primary nav-next" href="#/lesson/${path.id}/${path.lessons[index + 1].id}">Next lesson</a>` : `<a class="button button-primary nav-next" href="#/paths/${path.id}">Course complete</a>`}
+            </nav>
+          </section>
+        </div>
+      </section>`;
+  }
+
+
+  let pythonWorker = null;
+  let pythonRunSeq = 0;
+  let pythonPending = null;
+
+  function ensurePythonWorker() {
+    if (pythonWorker) return pythonWorker;
+    pythonWorker = new Worker(new URL("./python-runner.js", import.meta.url), { type: "module" });
+    pythonWorker.onmessage = (event) => {
+      const pending = pythonPending;
+      if (!pending || pending.id !== event.data.id) return;
+      pythonPending = null;
+      clearTimeout(pending.timer);
+      pending.resolve(event.data);
+    };
+    pythonWorker.onerror = (event) => {
+      const pending = pythonPending;
+      if (!pending) return;
+      pythonPending = null;
+      clearTimeout(pending.timer);
+      pending.resolve({ ok: false, stdout: "", error: `Editor error: ${event.message || "worker failed"}`, message: "" });
+    };
+    return pythonWorker;
+  }
+
+  function terminatePythonWorker() {
+    if (!pythonWorker) return;
+    try { pythonWorker.terminate(); } catch { /* already gone */ }
+    pythonWorker = null;
+  }
+
+  function runPython(code, test, mode) {
+    return new Promise((resolve) => {
+      const worker = ensurePythonWorker();
+      const id = ++pythonRunSeq;
+      if (pythonPending) {
+        clearTimeout(pythonPending.timer);
+        pythonPending.resolve({ ok: false, stdout: "", error: "Previous run replaced.", message: "" });
+      }
+      const timer = setTimeout(() => {
+        if (pythonPending && pythonPending.id === id) {
+          pythonPending = null;
+          terminatePythonWorker();
+          resolve({ ok: false, stdout: "", error: "Your code took too long and was stopped. Check for an infinite loop.", message: "" });
+        }
+      }, 10000);
+      pythonPending = { id, resolve, timer };
+      worker.postMessage({ id, code, stdin: "", mode: mode || "run", test: test || null });
+    });
+  }
+
+  async function handlePythonAction(action) {
+    const route = routeInfo();
+    const course = courseById(route.pathId);
+    const node = course?.lessons?.find((l) => l?.id === route.nodeId);
+    if (!course || !node || !node.exercise) return;
+    if (!taskState) initTaskState(node);
+    const editor = root.querySelector("[data-python-editor]");
+    const code = editor ? editor.value : (taskState.python?.code || "");
+    taskState.python.code = code;
+
+    if (action === "reset-code") {
+      const starter = node.exercise.starter && node.exercise.starter.trim() ? node.exercise.starter : "# Write your solution here\n";
+      taskState.python = { code: starter, output: undefined, error: "", feedback: null, busy: false };
+      render();
+      return;
+    }
+    if (action === "run-python") {
+      taskState.python.busy = true;
+      taskState.python.feedback = null;
+      render();
+      const result = await runPython(code, null, "run");
+      taskState.python.busy = false;
+      taskState.python.output = result.stdout || "";
+      taskState.python.error = result.error || "";
+      render();
+      return;
+    }
+    if (action === "submit-python") {
+      const test = typeof pythonExerciseTests !== "undefined" ? pythonExerciseTests[node.id] : null;
+      taskState.python.busy = true;
+      taskState.python.feedback = null;
+      taskState.python.code = code;
+      render();
+      const freshEditor = root.querySelector("[data-python-editor]");
+      const freshCode = freshEditor ? freshEditor.value : code;
+      const result = await runPython(freshCode, test, test ? "check" : "run");
+      taskState.python.busy = false;
+      taskState.python.output = result.stdout || "";
+      taskState.python.error = result.error || "";
+      if (result.ok) {
+        const msg = test && test.check === "output"
+          ? "Correct. Your output matches the expected output."
+          : test
+            ? (result.message || "Correct.")
+            : "It runs. This exercise has no automatic check yet — compare your output with the expected output above.";
+        taskState.python.feedback = { ok: true, msg };
+        taskState.python.correct = true;
+        taskState.correct[0] = true;
+        if (!progress.completedLessons.includes(lessonKey(course, node))) {
+          await completeNode(course, node);
+        }
+      } else {
+        const msg = result.error
+          ? result.error
+          : (result.message || "Not quite yet. Check the output and try again.");
+        taskState.python.feedback = { ok: false, msg };
+        taskState.python.correct = false;
+      }
+      render();
+    }
+  }
+
+
   function renderLesson(pathId, nodeId) {
     const path = courseById(pathId);
     const node = path && Array.isArray(path.lessons)
       ? path.lessons.find((item) => item?.id === nodeId)
       : null;
     if (!path || !node) return renderNotFound();
+    if (path.id === "python") {
+      if (activeLessonId !== node.id || !taskState) {
+        activeLessonId = node.id;
+        initTaskState(node);
+      }
+      return renderPythonLesson(path, node);
+    }
     if (node.status !== "available") {
-      return `<section class="page-width page-section"><div class="empty-state"><p class="eyebrow">Coming soon</p><h1>${escapeHtml(node.title || "Lesson")}</h1><p>This lesson is written and will be released soon. Lessons 1–3 are available now.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
+      return `<section class="page-width page-section"><div class="empty-state"><h1>${escapeHtml(node.title || "Lesson")}</h1><p>This lesson is written and will be released soon. Lessons 1–3 are available now.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
     }
     const state = nodeState(path, node);
-    if (state === "locked") return `<section class="page-width page-section"><div class="empty-state"><p class="eyebrow">Lesson locked</p><h1>One step at a time.</h1><p>Complete the previous lesson to unlock this activity.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
+    if (state === "locked") return `<section class="page-width page-section"><div class="empty-state"><h1>One step at a time.</h1><p>Complete the previous lesson to unlock this activity.</p><a class="button button-primary" href="#/paths/${path.id}">Back to path</a></div></section>`;
     if (activeLessonId !== node.id || !taskState) {
       activeLessonId = node.id;
       initTaskState(node);
@@ -863,7 +1225,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
         <div class="lesson-topbar">
           <a class="back-link" href="#/paths/${path.id}">← ${escapeHtml(path.title)}</a>
           <div class="lesson-progress"><span>Lesson ${index + 1} of ${path.lessons.length}</span><div class="progress-track" role="progressbar" aria-label="Lesson progress" aria-valuenow="${Math.round(((index + 1) / path.lessons.length) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(((index + 1) / path.lessons.length) * 100)}%"></span></div></div>
-          ${lessonDone && nextNode ? `<a class="button button-primary" href="#/lesson/${path.id}/${nextNode.id}">Next lesson <span aria-hidden="true">→</span></a>` : lessonDone ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
+          ${lessonDone && nextNode ? `<a class="button button-primary" href="#/lesson/${path.id}/${nextNode.id}">Next lesson </a>` : lessonDone ? `<a class="button button-primary" href="#/paths/${path.id}">Back to path</a>` : '<button class="button button-secondary" type="button" disabled>Next</button>'}
         </div>
         <div class="lesson-panes">
           <section class="lesson-workspace" aria-labelledby="workspace-title">
@@ -873,7 +1235,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
           </section>
           <section class="lesson-instructions reading-pane" aria-labelledby="lesson-title">
             <div class="reading-scroll">
-              <p class="eyebrow">Day ${Number.isFinite(node.day) ? node.day : "TBD"} · ${escapeHtml(node.type || "Lesson")} · ${Number.isFinite(node.minutes) ? node.minutes : "Time to be announced"} min · ${Number.isFinite(node.xp) ? node.xp : xpPerLesson} XP</p>
+              
               <h1 id="lesson-title">${escapeHtml(node.title || `Lesson ${index + 1}`)}</h1>
               <p class="lesson-prompt">${escapeHtml(node.description || "Lesson details will be added soon.")}</p>
               <h2>Reading</h2>
@@ -1299,31 +1661,31 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     const weeklyGoal = 3;
     return `
       <section class="page-width page-section dashboard-page">
-        <div class="page-heading"><div><p class="eyebrow">Your learning space</p><h1>${authProfile.name ? `Good to have you here, ${escapeHtml(authProfile.name)}.` : "Good to have you here."}</h1><p>Pick up where you left off, or find something new to explore.</p></div><span class="level-badge">${level.name} level</span></div>
+        <div class="page-heading"><div><h1>${authProfile.name ? `Good to have you here, ${escapeHtml(authProfile.name)}.` : "Good to have you here."}</h1><p>Pick up where you left off, or find something new to explore.</p></div><span class="level-badge">${level.name} level</span></div>
         <div class="stats-grid">
           <article class="stat-card"><span>Current streak</span><strong>${streakLabel}</strong><small>Complete a lesson today to keep it going.</small></article>
           <article class="stat-card"><span>Total XP</span><strong>${progress.xp}</strong><small>${Math.max(0, level.next - progress.xp)} XP to the next level.</small></article>
           <article class="stat-card"><span>Level</span><strong>${level.name}</strong><div class="progress-track" role="progressbar" aria-label="Progress to next level" aria-valuenow="${levelProgress()}" aria-valuemin="0" aria-valuemax="100"><span style="width:${levelProgress()}%"></span></div></article>
         </div>
         <section class="weekly-goal" aria-label="Weekly learning goal">
-          <div><p class="eyebrow">A steady rhythm</p><h2>Weekly learning goal</h2><p>Study on ${weeklyGoal} days this week. Small sessions add up.</p></div>
+          <div><h2>Weekly learning goal</h2><p>Study on ${weeklyGoal} days this week. Small sessions add up.</p></div>
           <div class="goal-progress"><div class="progress-label"><span>${Math.min(studyDays, weeklyGoal)} of ${weeklyGoal} days</span><span>${studyDays >= weeklyGoal ? "Goal reached" : `${weeklyGoal - studyDays} to go`}</span></div><div class="progress-track large" role="progressbar" aria-label="Weekly learning goal" aria-valuenow="${Math.min(100, Math.round((studyDays / weeklyGoal) * 100))}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.min(100, Math.round((studyDays / weeklyGoal) * 100))}%"></span></div></div>
         </section>
         <section class="continue-section">
-          <div class="section-heading"><div><p class="eyebrow">Continue where you left off</p><h2>${next ? escapeHtml(next.title) : "Available lessons complete"}</h2></div></div>
+          <div class="section-heading"><div><h2>${next ? escapeHtml(next.title) : "Available lessons complete"}</h2></div></div>
           <article class="continue-card">
             <div><span class="course-topic">${escapeHtml(courseTrackLabel(path.track))}</span><h3>${escapeHtml(path.title || "Digital Logic")}</h3><p>${next ? escapeHtml(next.description || "Lesson details will be added soon.") : "The lesson outline will appear here when the course material is ready."}</p><div class="progress-label"><span>${(Array.isArray(path.lessons) ? path.lessons : []).filter((lesson) => progress.completedLessons.includes(lessonKey(path, lesson))).length} of ${(Array.isArray(path.lessons) ? path.lessons : []).filter((lesson) => lesson.status === "available").length} available lessons</span><span>${percent}%</span></div><div class="progress-track large" role="progressbar" aria-label="Digital Logic course completion" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div></div>
-            <a class="button button-primary" href="${next ? `#/lesson/${path.id}/${next.id}` : `#/paths/${path.id}`}">${next ? "Continue lesson" : "View path"} <span aria-hidden="true">→</span></a>
+            <a class="button button-primary" href="${next ? `#/lesson/${path.id}/${next.id}` : `#/paths/${path.id}`}">${next ? "Continue lesson" : "View path"} </a>
           </article>
         </section>
-        <section class="active-courses"><div class="section-heading"><div><p class="eyebrow">In progress</p><h2>Courses you’re working on</h2></div></div><div class="course-grid">${activeCourses.map(courseCard).join("")}</div></section>
+        <section class="active-courses"><div class="section-heading"><div><h2>Courses you’re working on</h2></div></div><div class="course-grid">${activeCourses.map(courseCard).join("")}</div></section>
       </section>`;
   }
 
   function renderPricing() {
     return `
       <section class="page-width page-section pricing-page">
-        <div class="page-heading"><div><p class="eyebrow">Course access</p><h1>Pricing details later.</h1><p>We’re focusing on the courses first. No plan or payment is needed to explore this prototype.</p></div></div>
+        <div class="page-heading"><div><h1>Pricing details later.</h1><p>We’re focusing on the courses first. No plan or payment is needed to explore this prototype.</p></div></div>
         <div class="pricing-cards">
           <article class="pricing-card"><span class="course-topic">Start learning</span><h2>Free</h2><p>Explore the courses as they become available. No payment required.</p><a class="button button-secondary" href="#/catalog">Browse courses</a></article>
           <article class="pricing-card pro-card"><span class="course-topic">More information later</span><h2>Pricing is being planned</h2><p>We’re focusing on course content first. Plans and prices will be shared when they’re ready.</p></article>
@@ -1333,7 +1695,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   }
 
   function renderNotFound(message = "That page isn’t here.") {
-    return `<section class="page-width page-section empty-state"><p class="eyebrow">Course information</p><h1>${escapeHtml(message)}</h1><a class="button button-primary" href="#/">Back to Substrate</a></section>`;
+    return `<section class="page-width page-section empty-state"><h1>${escapeHtml(message)}</h1><a class="button button-primary" href="#/">Back to Substrate</a></section>`;
   }
 
   function render() {
@@ -1364,7 +1726,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     });
     if (route.page === "home") root.innerHTML = renderHome();
     else if (route.page === "catalog") root.innerHTML = renderCatalog();
-    else if (route.page === "path") root.innerHTML = renderPath(route.pathId);
+    else if (route.page === "path") root.innerHTML = renderCourseOverview(route.pathId);
     else if (route.page === "lesson") root.innerHTML = renderLesson(route.pathId, route.nodeId);
     else if (route.page === "dashboard") root.innerHTML = renderDashboard();
     else if (route.page === "pricing") root.innerHTML = renderPricing();
@@ -1409,6 +1771,33 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     if (action === "filter") {
       selectedFilter = button.dataset.filter;
       root.innerHTML = renderCatalog();
+      return;
+    }
+
+    if (action === "run-python" || action === "submit-python" || action === "reset-code") {
+      void handlePythonAction(action);
+      return;
+    }
+
+    if (action === "copy-code") {
+      const pre = button.closest(".code-block")?.querySelector("code");
+      if (pre) {
+        try { navigator.clipboard.writeText(pre.innerText); } catch { /* clipboard unavailable */ }
+      }
+      return;
+    }
+
+    if (action === "toggle-syllabus") {
+      if (!taskState) return;
+      taskState.syllabusOpen = !taskState.syllabusOpen;
+      render();
+      return;
+    }
+
+    if (action === "close-syllabus") {
+      if (!taskState) return;
+      taskState.syllabusOpen = false;
+      render();
       return;
     }
 
@@ -1532,6 +1921,17 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
   root.addEventListener("input", (event) => {
     const taskInput = event.target.closest("[data-task-input]");
     if (taskInput && taskState) taskState.answers[Number(taskInput.dataset.taskInput)] = taskInput.value;
+    const pythonEditor = event.target.closest("[data-python-editor]");
+    if (pythonEditor && taskState) {
+      if (!taskState.python) taskState.python = {};
+      taskState.python.code = pythonEditor.value;
+      const gutter = root.querySelector(".editor-gutter");
+      if (gutter) gutter.textContent = Array.from({ length: pythonEditor.value.split("\n").length }, (_, i) => i + 1).join("\n");
+    }
+    if (event.target.id === "python-editor" && event.target.scrollTop !== undefined) {
+      const gutter = root.querySelector(".editor-gutter");
+      if (gutter) gutter.scrollTop = event.target.scrollTop;
+    }
   });
 
   root.addEventListener("change", (event) => {
@@ -1564,7 +1964,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./su
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("substrate-theme", next); } catch { /* theme applies for this visit only */ }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", next === "dark" ? "#101418" : "#F6F3EC");
+    if (meta) meta.setAttribute("content", next === "dark" ? "#0B0C0E" : "#F5F6F7");
     syncThemeToggle();
   });
   syncThemeToggle();

@@ -1,19 +1,21 @@
 import { digitalLogicLessons, digitalLogicBonusLessons } from "./digital-logic.js";
+import { pythonLessons, pythonUnits } from "./python-course.js";
 
 export const substrateCourses = [
   {
     id: "python",
-    title: "Python",
+    title: "Python from the Ground Up",
     track: "CS",
     level: "Beginner",
     certificate: true,
-    totalHours: "To be announced",
-    lessonCount: "To be announced",
-    days: "To be announced",
-    status: "coming soon",
-    description: "Write useful programs and learn to think in code.",
-    lessons: [],
+    totalHours: 14,
+    lessonCount: pythonLessons.length,
+    days: 20,
+    status: "available",
+    description: "Ten units from your first print() to generators, classes and testing — with a real editor in every lesson.",
+    lessons: pythonLessons,
     bonusLessons: [],
+    units: pythonUnits,
   },
   {
     id: "cpp",
