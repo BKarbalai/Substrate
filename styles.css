@@ -5,9 +5,9 @@
    ============================================================ */
 :root {
   color-scheme: light;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --display: "Fraunces", Georgia, "Iowan Old Style", serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
   --bg: #F6F3EC;
   --surface: #FFFDF8;
@@ -61,8 +61,8 @@ button { font: inherit; cursor: pointer; }
 
 h1, h2, h3, p { margin-top: 0; }
 h1 {
-   font-size: clamp(1.7rem, 4.2vw, 2.6rem); font-weight: 800; letter-spacing: -0.022em; line-height: 1.12; margin-bottom: 12px; }
-h2 { letter-spacing: -0.02em; }
+   font-size: clamp(1.7rem, 4.2vw, 2.6rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.12; margin-bottom: 12px; }
+h2 { letter-spacing: -0.01em; }
 
 .page-width { width: min(100% - 40px, 1200px); margin-inline: auto; }
 
@@ -85,8 +85,8 @@ h2 { letter-spacing: -0.02em; }
 .wordmark {
     color: var(--ink);
   font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 .main-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
@@ -215,7 +215,7 @@ h2 { letter-spacing: -0.02em; }
 /* ---------- Shared ---------- */
 .page-section { min-height: 60vh; padding-block: 48px 80px; }
 .page-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: 28px; }
-.page-heading h1, .path-heading h1, .empty-state h1 { margin-bottom: 10px;  font-size: clamp(1.9rem, 4.6vw, 2.9rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.page-heading h1, .path-heading h1, .empty-state h1 { margin-bottom: 10px;  font-size: clamp(1.9rem, 4.6vw, 2.9rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
 .page-heading p:not(.eyebrow), .path-heading p:not(.eyebrow), .empty-state p:not(.eyebrow) { margin-bottom: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .eyebrow {
   display: flex;
@@ -226,7 +226,7 @@ h2 { letter-spacing: -0.02em; }
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .button {
@@ -270,7 +270,7 @@ h2 { letter-spacing: -0.02em; }
 .section-heading { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
 .section-heading .eyebrow { margin-bottom: 6px; }
 .section-heading h2 {
-   margin-bottom: 0; font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 600; letter-spacing: -0.018em; }
+   margin-bottom: 0; font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 600; letter-spacing: -0.01em; }
 .empty-state { text-align: left; padding-block: 72px; }
 .empty-state .eyebrow { justify-content: flex-start; }
 
@@ -281,7 +281,7 @@ h2 { letter-spacing: -0.02em; }
   align-items: center;
   padding-block: 56px 40px;
 }
-.hero-banner h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); font-weight: 800; letter-spacing: -0.028em; line-height: 1.08; margin-bottom: 14px; }
+.hero-banner h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.08; margin-bottom: 14px; }
 .gradient-text {
   color: var(--accent);
 }
@@ -295,10 +295,10 @@ h2 { letter-spacing: -0.02em; }
 .journey-section-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 8px; }
 .journey-section-heading .eyebrow { margin-bottom: 10px; }
 .journey-section-heading h2 {
-   margin: 0; font-size: clamp(1.5rem, 3.2vw, 2.2rem); font-weight: 800; letter-spacing: -0.022em; }
+   margin: 0; font-size: clamp(1.5rem, 3.2vw, 2.2rem); font-weight: 700; letter-spacing: -0.01em; }
 .journey-row { margin-top: 38px; }
 .journey-row-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.journey-row-heading h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+.journey-row-heading h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
 .journey-row-heading p { margin: 0; color: var(--muted); font-size: 15px; }
 .journey-row-heading .text-link { flex: 0 0 auto; font-size: 14px; }
 .journey-carousel {
@@ -359,11 +359,11 @@ h2 { letter-spacing: -0.02em; }
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .journey-card h3 {
-   margin: 10px 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; }
+   margin: 10px 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
 .journey-card-copy > p { margin-bottom: 12px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .course-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .course-meta-line { margin-bottom: 10px; color: var(--subtle); font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; }
@@ -434,7 +434,7 @@ h2 { letter-spacing: -0.02em; }
 .map-node.locked .node-card { background: rgb(255 255 255 / 55%);  border: 1px solid var(--line); }
 .map-node.current .node-card { outline: 1.5px solid rgb(from var(--accent) r g b / 35%); }
 .node-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: 13px; }
-.node-card h2 { margin: 12px 0 6px; font-size: 18px; font-weight: 700; letter-spacing: -0.012em; }
+.node-card h2 { margin: 12px 0 6px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .node-card > p { margin-bottom: 12px; color: var(--muted); font-size: 15px; }
 .node-action { color: var(--subtle); font-size: 14px; }
 .notify-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -449,7 +449,7 @@ h2 { letter-spacing: -0.02em; }
 .course-outline-notice p:last-child { max-width: 560px; margin-bottom: 0; color: var(--muted); font-size: 15px; }
 .path-sidebar { padding: 22px; border-radius: var(--r-md); background: var(--surface);  }
 .path-sidebar .eyebrow { margin-bottom: 8px; }
-.sidebar-xp { display: block; margin-bottom: 4px; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.sidebar-xp { display: block; margin-bottom: 4px; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
 .path-sidebar > p:not(.eyebrow) { margin-bottom: 12px; color: var(--muted); font-size: 14px; }
 .level-pill, .level-badge {
   display: inline-flex;
@@ -514,9 +514,9 @@ h2 { letter-spacing: -0.02em; }
 .bonus-meta { margin-top: 6px !important; color: var(--subtle) !important; font-size: 13px !important; font-weight: 600; }
 .lesson-instructions .eyebrow { margin-bottom: 8px; }
 .lesson-instructions h1 {
-   margin-bottom: 12px; font-size: 27px; font-weight: 600; letter-spacing: -0.018em; line-height: 1.18; }
+   margin-bottom: 12px; font-size: 27px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.18; }
 .lesson-instructions h2 {
-   margin: 26px 0 10px; font-size: 19px; font-weight: 600; letter-spacing: -0.012em; }
+   margin: 26px 0 10px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
 .lesson-instructions p:not(.eyebrow) { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .lesson-instructions { line-height: 1.65; }
 .lesson-instructions .lesson-prompt { color: var(--ink); font-size: 16px; font-weight: 500; }
@@ -525,7 +525,7 @@ h2 { letter-spacing: -0.02em; }
 .pane-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
 .pane-heading h2 {
    margin: 0; font-size: 18px; font-weight: 600; }
-.workspace-label { color: var(--subtle); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.workspace-label { color: var(--subtle); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
 .code-editor {
   display: block;
   width: 100%;
@@ -587,7 +587,7 @@ h2 { letter-spacing: -0.02em; }
 }
 .task-card.is-correct-card { background: var(--tint);  }
 .task-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.task-type { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.task-type { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .task-done { color: var(--ok); font-size: 13px; font-weight: 700; }
 .task-prompt { margin-bottom: 10px; color: var(--ink); font-size: 14px; font-weight: 600; }
 .task-hint { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--tint); color: var(--muted); font-size: 14px; }
@@ -713,7 +713,7 @@ h2 { letter-spacing: -0.02em; }
   box-shadow: none;
 }
 .stat-card > span { color: var(--muted); font-size: 14px; font-weight: 500; }
-.stat-card > strong { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.stat-card > strong { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
 .stat-card > small { color: var(--muted); font-size: 13px; }
 .stat-card .progress-track { margin-top: 8px; }
 .weekly-goal {
@@ -749,7 +749,7 @@ h2 { letter-spacing: -0.02em; }
 .pricing-page { max-width: 900px; }
 .pricing-cards { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 28px; }
 .pricing-card { padding: 28px; border-radius: var(--r-md); background: var(--surface);  }
-.pricing-card h2 { margin: 12px 0 8px; font-size: 26px; font-weight: 800; }
+.pricing-card h2 { margin: 12px 0 8px; font-size: 26px; font-weight: 700; }
 .pricing-card > p { min-height: 48px; color: var(--muted); font-size: 15px; }
 .pro-card { background: var(--ink); color: var(--bg); }
 .pro-card .course-topic { color: var(--muted); }
@@ -875,7 +875,7 @@ h2 { letter-spacing: -0.02em; }
   
   font-size: clamp(2.6rem, 6.5vw, 4.6rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   line-height: 1.02;
 }
 .statement h1 em { font-style: italic; color: var(--accent); }
@@ -887,7 +887,7 @@ h2 { letter-spacing: -0.02em; }
   
   font-size: clamp(1.7rem, 3.6vw, 2.4rem);
   font-weight: 600;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.01em;
   line-height: 1.12;
 }
 .paper-note { max-width: 62ch; margin-bottom: 26px; color: var(--muted); font-size: 15px; line-height: 1.6; }
@@ -909,7 +909,7 @@ h2 { letter-spacing: -0.02em; }
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .paper-aside .aside-title {
@@ -964,7 +964,7 @@ a.manual-title:hover { color: var(--accent); text-decoration: underline; text-un
 .cdx-hero-copy h1 {
   margin-bottom: 18px;
     font-size: clamp(2.2rem, 6vw, 4.2rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.08;
 }
@@ -1129,7 +1129,7 @@ a.manual-title:hover { color: var(--accent); text-decoration: underline; text-un
 .code-block pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.65; }
 .code-block code { font-family: inherit; }
 .code-copy { position: absolute; top: 8px; right: 8px; min-height: 28px; padding-inline: 10px; font-size: 12px; }
-.output-label { margin: 16px 0 6px; color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.output-label { margin: 16px 0 6px; color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .output-block { margin: 0 0 18px; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--tint); font-family: var(--mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; }
 .tok-keyword { color: var(--accent); font-weight: 600; }
 .tok-string { color: var(--muted); }
@@ -1192,7 +1192,7 @@ a.manual-title:hover { color: var(--accent); text-decoration: underline; text-un
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .course-hero h1 {
@@ -1232,7 +1232,7 @@ a.lesson-row:hover { background: var(--tint); }
   border-radius: 50%;
   color: var(--accent-ink);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .lesson-state.is-done { border-color: var(--ok); background: var(--ok); color: var(--accent-ink); }
 .lesson-state.is-current { border-color: var(--accent2); background: var(--accent2); }
@@ -1415,8 +1415,8 @@ a.lesson-row:hover { background: var(--tint); }
   margin-bottom: 18px;
   font-family: var(--display);
   font-size: clamp(2.4rem, 6vw, 4rem);
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.08;
 }
 .home-hero-sub { max-width: 44ch; margin-bottom: 26px; color: var(--muted); font-size: 17px; line-height: 1.6; }
@@ -1451,7 +1451,7 @@ a.lesson-row:hover { background: var(--tint); }
   margin-bottom: 28px;
   font-family: var(--display);
   font-size: clamp(1.7rem, 3.6vw, 2.4rem);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .home-track { margin-bottom: 40px; }
@@ -1461,7 +1461,7 @@ a.lesson-row:hover { background: var(--tint); }
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .home-track-note { margin-bottom: 12px; color: var(--muted); font-size: 14px; }
