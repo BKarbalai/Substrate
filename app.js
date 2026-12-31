@@ -555,6 +555,38 @@ import { pythonExerciseTests } from "./python-checker.js";
       </svg>`;
   }
 
+  function homeCourseIcon(id) {
+    const stroke = "currentColor";
+    const icons = {
+      python: `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.5" aria-hidden="true"><path d="M12 21c-4 0-7-3-7-7 0-5 4-9 7-9 3 0 7 4 7 9 0 4-3 7-7 7Z"/><path d="M8.5 13.5c1.2-1.2 2.3-1.2 3.5 0s2.3 1.2 3.5 0"/></svg>`,
+      cpp: `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8.5 10.5h7M8.5 13.5h7"/></svg>`,
+      "data-structures": `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.2 7.2 10.8 16M15.8 7.2 13.2 16M8.4 6h7.2"/></svg>`,
+      "digital-logic": `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.5" aria-hidden="true"><path d="M4 9h8M4 15h8M12 9h4a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-4"/><circle cx="4" cy="9" r="1" fill="${stroke}"/><circle cx="4" cy="15" r="1" fill="${stroke}"/></svg>`,
+      github: `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.5" aria-hidden="true"><path d="M8 5 4 12l4 7M16 5l4 7-4 7"/></svg>`,
+    };
+    return icons[id] || icons.python;
+  }
+
+  function homeCourseRow(course, index) {
+    const available = course.status === "available";
+    const percent = courseProgress(course);
+    const meta = `${courseValue(course.lessonCount)} lessons · ${courseValue(course.totalHours)} hrs · ${escapeHtml(course.level || "Beginner")}`;
+    const status = available ? (percent !== null && percent > 0 ? `${percent}% complete` : "Available") : "Coming soon";
+    const titleHtml = available
+      ? `<a class="home-course-title" href="#/paths/${course.id}">${escapeHtml(course.title || "Course")}</a>`
+      : `<span class="home-course-title is-soon">${escapeHtml(course.title || "Course")}</span>`;
+    return `<li class="home-course ${available ? "" : "is-soon"}">
+      <span class="home-course-num">${String(index + 1).padStart(2, "0")}</span>
+      <span class="home-course-icon" aria-hidden="true">${homeCourseIcon(course.id)}</span>
+      <span class="home-course-main">
+        ${titleHtml}
+        <span class="home-course-desc">${escapeHtml(course.description || "")}</span>
+        <span class="home-course-meta">${meta}${percent !== null && percent > 0 ? `<span class="home-course-bar" role="progressbar" aria-label="${escapeHtml(course.title || "Course")} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></span>` : ""}</span>
+      </span>
+      <span class="home-course-status">${status}</span>
+    </li>`;
+  }
+
   function renderHome() {
     const tracks = [
       { id: "CS", title: "Computer Science", note: "From first programs to how computers think." },
@@ -564,50 +596,51 @@ import { pythonExerciseTests } from "./python-checker.js";
     const pythonCourse = courseById("python");
     const nextPy = pythonCourse ? currentNode(pythonCourse) : null;
     const nextDl = digitalLogic ? currentNode(digitalLogic) : null;
+    const doneCount = progress.completedLessons.length;
     return `
-      <section class="cdx-hero page-width">
-        <div class="cdx-hero-copy">
-          <h1>Start your<br>coding adventure</h1>
-          <p class="cdx-hero-sub">The most fun and beginner-friendly way to learn to code. Short lessons, real exercises, instant feedback.</p>
-          <p class="cdx-hero-cta">
+      <section class="home-hero page-width">
+        <div class="home-hero-copy">
+          <h1>Start your coding adventure</h1>
+          <p class="home-hero-sub">Learn to code, one small lesson at a time. Read a little, write a little, and see it run.</p>
+          <p class="home-hero-cta">
             ${nextPy ? `<a class="button button-primary" href="#/lesson/python/${nextPy.id}">Start Python</a>` : `<a class="button button-primary" href="#/paths/python">Start Python</a>`}
-            ${nextDl ? `<a class="button button-secondary" href="#/lesson/digital-logic/${nextDl.id}">Try Digital Logic</a>` : ""}
+            ${nextDl ? `<a class="hand-link" href="#/lesson/digital-logic/${nextDl.id}">Try Digital Logic</a>` : ""}
           </p>
-          <p class="cdx-hero-meta">${progress.xp} XP · ${progress.streak} day streak · ${progress.completedLessons.length} lesson${progress.completedLessons.length === 1 ? "" : "s"} complete</p>
+          ${doneCount ? `<p class="home-hero-note">You have finished ${doneCount} lesson${doneCount === 1 ? "" : "s"}. Welcome back.</p>` : ""}
         </div>
-        <div class="cdx-hero-art" aria-hidden="true">
-          <div class="cdx-window">
-            <div class="cdx-window-bar"><span></span><span></span><span></span><em>hello.py</em></div>
-            <pre>print("Hello, world!")
+        <div class="home-code" aria-hidden="true">
+          <p class="home-code-file">hello.py</p>
+          <pre><code><span class="syn-kw">print</span>(<span class="syn-str">"Hello, world!"</span>)
 
-name = "explorer"
-for i in range(3):
-    print(f"Chapter {i + 1}: coding")</pre>
-          </div>
-          <div class="cdx-badge-chip">+25 XP</div>
+name = <span class="syn-str">"explorer"</span>
+<span class="syn-kw">for</span> i <span class="syn-kw">in</span> <span class="syn-fn">range</span>(<span class="syn-num">3</span>):
+    <span class="syn-kw">print</span>(<span class="syn-str">f"Chapter {i + 1}: coding"</span>)</code></pre>
         </div>
       </section>
-      <section class="page-width" aria-labelledby="tracks-heading">
-        <h2 id="tracks-heading" class="cdx-section-title">Choose your world</h2>
+      <section class="page-width home-world" aria-labelledby="tracks-heading">
+        <h2 id="tracks-heading" class="home-section-title">Choose your world</h2>
         ${tracks.map((track) => {
           const trackCourses = courses.filter((course) => course.track === track.id);
           if (!trackCourses.length) return "";
-          return `<section class="journey-row" aria-labelledby="track-${track.id}">
-            <div class="journey-row-heading"><div><h3 id="track-${track.id}">${track.title}</h3><p>${track.note}</p></div><a class="text-link" href="#/catalog">${trackCourses.length} courses</a></div>
-            <div class="journey-carousel" role="region" aria-label="${track.title} courses">${trackCourses.map(courseCard).join("")}</div>
+          const offset = courses.indexOf(trackCourses[0]);
+          return `<section class="home-track" aria-labelledby="track-${track.id}">
+            <h3 id="track-${track.id}" class="home-track-label">${track.title}</h3>
+            <p class="home-track-note">${track.note}</p>
+            <ol class="home-course-list">${trackCourses.map((course) => homeCourseRow(course, courses.indexOf(course))).join("")}</ol>
           </section>`;
         }).join("")}
       </section>
-      <section class="cdx-band page-width" aria-labelledby="how-heading">
+      <section class="home-how page-width" aria-labelledby="how-heading">
         <h2 id="how-heading">How it works</h2>
-        <div class="cdx-steps">
-          <div><strong>1. Read</strong><p>One idea per short lesson, with a worked example you can run.</p></div>
-          <div><strong>2. Code</strong><p>Type in the built-in editor. Nothing to install.</p></div>
-          <div><strong>3. Check</strong><p>Your code is tested against the behaviour, not the wording.</p></div>
-          <div><strong>4. Continue</strong><p>Finish the lesson, earn XP, unlock the next chapter.</p></div>
-        </div>
+        <ol class="home-steps">
+          <li><strong>Read</strong><p>One idea per short lesson, with an example you can run.</p></li>
+          <li><strong>Code</strong><p>Type in the editor on this page. Nothing to install.</p></li>
+          <li><strong>Check</strong><p>Your work is tested against what it does, not how it looks.</p></li>
+          <li><strong>Continue</strong><p>Finish the lesson and move on at your own pace.</p></li>
+        </ol>
       </section>`;
   }
+
 
   function renderCatalog() {
     const filters = [
