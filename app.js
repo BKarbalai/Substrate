@@ -1,6 +1,11 @@
 import { substrateCourses } from "./courses.js";
 import { isSupabaseConfigured, supabase, supabaseConfigurationError } from "./supabase.js";
 import { pythonExerciseTests } from "./python-checker.js";
+import { EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection } from "@codemirror/view";
+import { bracketMatching, indentOnInput } from "@codemirror/language";
+import { EditorState } from "@codemirror/state";
+import { python } from "@codemirror/lang-python";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 
 (() => {
   const courses = Array.isArray(substrateCourses)
@@ -19,9 +24,18 @@ import { pythonExerciseTests } from "./python-checker.js";
     lastStudyDate: "",
     studyDays: [],
     completedLessons: [],
+    lastVisited: "",
+    editorCode: {},
+    splitRatio: 0.45,
+    badges: [],
   };
   let progress = loadProgress();
   let selectedFilter = "all";
+  let catalogQuery = "";
+  let catalogSort = "title";
+  let selectedLevel = "all";
+  let cmView = null;
+  let cmHost = null;
   let activeLessonId = "";
   let taskState = null;
   let authUser = null;
@@ -75,6 +89,10 @@ import { pythonExerciseTests } from "./python-checker.js";
         studyDays: Array.isArray(parsed.studyDays)
           ? parsed.studyDays.filter((day) => typeof day === "string")
           : [],
+        lastVisited: typeof parsed.lastVisited === "string" ? parsed.lastVisited : "",
+        editorCode: parsed.editorCode && typeof parsed.editorCode === "object" ? parsed.editorCode : {},
+        splitRatio: Number.isFinite(parsed.splitRatio) && parsed.splitRatio >= 0.25 && parsed.splitRatio <= 0.75 ? parsed.splitRatio : 0.45,
+        badges: Array.isArray(parsed.badges) ? parsed.badges.filter((b) => typeof b === "string") : [],
         completedLessons: Array.isArray(parsed.completedLessons)
           ? [...new Set(parsed.completedLessons
             .filter((id) => typeof id === "string")
@@ -416,6 +434,10 @@ import { pythonExerciseTests } from "./python-checker.js";
     if (parts[0] === "catalog") return { page: "catalog" };
     if (parts[0] === "dashboard") return { page: "dashboard" };
     if (parts[0] === "pricing") return { page: "pricing" };
+    if (parts[0] === "paths" && !parts[1]) return { page: "paths" };
+    if (parts[0] === "projects") return { page: "projects" };
+    if (parts[0] === "profile") return { page: "profile" };
+    if (parts[0] === "complete") return { page: "complete", pathId: parts[1] };
     if (parts[0] === "signup") return { page: "signup" };
     if (parts[0] === "login") return { page: "login" };
     if (parts[0] === "forgot-password") return { page: "forgot-password" };
@@ -642,23 +664,160 @@ name = <span class="syn-str">"explorer"</span>
   }
 
 
+  function courseMeta(course) {
+    const units = courseUnits(course);
+    const projectCount = units.filter((u) => u.lessons.some((l) => l.isProject)).length
+      || (course.id === "python" ? 2 : 0);
+    const lessonTotal = (Array.isArray(course.lessons) ? course.lessons : []).length;
+    const done = (Array.isArray(course.lessons) ? course.lessons : []).filter((l) => progress.completedLessons.includes(lessonKey(course, l))).length;
+    return {
+      units: units.length,
+      lessons: lessonTotal,
+      projects: projectCount,
+      done,
+      percent: lessonTotal && course.status === "available" ? Math.round((done / Math.max(1, (Array.isArray(course.lessons) ? course.lessons : []).filter((l) => l.status === "available").length)) * 100) : 0,
+      started: done > 0,
+      finished: course.status === "available" && done > 0 && done >= (Array.isArray(course.lessons) ? course.lessons : []).filter((l) => l.status === "available").length,
+    };
+  }
+
+  function projectLessons(course) {
+    return (Array.isArray(course.lessons) ? course.lessons : []).filter((l) => l.isProject);
+  }
+
+  function renderPaths() {
+    const paths = courses.filter((c) => c.status === "available");
+    return `
+      <section class="page-width page-section">
+        <div class="page-heading"><div><h1>Learning paths</h1><p>Guided sequences through a subject, from first lesson to final project.</p></div></div>
+        <div class="course-grid">${paths.map(courseCard).join("") || '<p class="empty-state">No paths available yet.</p>'}</div>
+      </section>`;
+  }
+
+  function renderProjects() {
+    const items = courses.flatMap((course) => projectLessons(course).map((lesson) => ({ course, lesson })));
+    return `
+      <section class="page-width page-section">
+        <div class="page-heading"><div><h1>Projects</h1><p>Build something real with what you have learned so far.</p></div></div>
+        ${items.length ? `<ol class="chapter-lessons">${items.map(({ course, lesson }) => {
+          const done = progress.completedLessons.includes(lessonKey(course, lesson));
+          return `<li><a class="lesson-row" href="#/lesson/${course.id}/${lesson.id}"><span class="lesson-state ${done ? "is-done" : ""}" aria-hidden="true">${done ? "✓" : ""}</span><span class="lesson-main"><span class="lesson-title">${escapeHtml(lesson.title)}</span><span class="lesson-meta">${escapeHtml(course.title)} · ${done ? "Completed" : "Project"}</span></span><span class="manual-open">Open</span></a></li>`;
+        }).join("")}</ol>` : '<p>No projects yet.</p>'}
+      </section>`;
+  }
+
+  function renderCompletion(courseId) {
+    const course = courseById(courseId);
+    if (!course) return renderNotFound();
+    const meta = courseMeta(course);
+    const units = courseUnits(course);
+    const xpEarned = (Array.isArray(course.lessons) ? course.lessons : []).filter((l) => progress.completedLessons.includes(lessonKey(course, l))).length * xpPerLesson;
+    const dateText = localDateString(new Date());
+    return `
+      <section class="page-width page-section completion-page">
+        <p class="eyebrow">Course complete</p>
+        <h1>You finished ${escapeHtml(course.title || "this course")}</h1>
+        <p class="completion-lede">Every required lesson is done. Certificates arrive once server-side verification is enabled; your progress is saved either way.</p>
+        <div class="completion-stats">
+          <div><strong>${units.length}</strong><span>units</span></div>
+          <div><strong>${meta.done}</strong><span>lessons</span></div>
+          <div><strong>${meta.projects}</strong><span>projects</span></div>
+          <div><strong>${xpEarned} XP</strong><span>earned in this course</span></div>
+          <div><strong>${escapeHtml(dateText)}</strong><span>completed</span></div>
+        </div>
+        <div class="completion-actions">
+          <a class="button button-primary" href="#/paths/${course.id}">Review course</a>
+          <a class="button button-secondary" href="#/dashboard">Return to dashboard</a>
+          <a class="text-link" href="#/catalog">Explore another course</a>
+        </div>
+        <p class="eyebrow-note">Progress is stored ${supabase ? "in your account" : "on this device"} and survives reloads.</p>
+      </section>`;
+  }
+
+  function renderProfile() {
+    const started = courses.filter((c) => courseMeta(c).started);
+    const finished = courses.filter((c) => courseMeta(c).finished);
+    const level = getLevel();
+    const badges = earnedBadges();
+    return `
+      <section class="page-width page-section">
+        <div class="page-heading"><div><h1>Your profile</h1><p>Real activity, derived from your completed lessons.</p></div><span class="level-badge">${level.name} level</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Total XP</span><strong>${progress.xp}</strong><small>${Math.max(0, level.next - progress.xp)} XP to the next level.</small></article>
+          <article class="stat-card"><span>Lessons completed</span><strong>${progress.completedLessons.length}</strong><small>Across ${started.length} course${started.length === 1 ? "" : "s"} started.</small></article>
+          <article class="stat-card"><span>Current streak</span><strong>${progress.streak} day${progress.streak === 1 ? "" : "s"}</strong><small>Complete a lesson today to keep it going.</small></article>
+        </div>
+        <h2 class="section-title">Achievements</h2>
+        ${badges.length ? `<ul class="badge-list">${badges.map((b) => `<li><span class="badge-mark" aria-hidden="true">✓</span><span><strong>${escapeHtml(b.name)}</strong><small>${escapeHtml(b.detail)}</small></span></li>`).join("")}</ul>` : '<p>No achievements yet. Finish your first lesson to earn one.</p>'}
+        <h2 class="section-title">Courses</h2>
+        ${started.length ? `<div class="course-grid">${started.map(courseCard).join("")}</div>` : '<p>You have not started a course yet. <a class="text-link" href="#/catalog">Explore courses</a></p>'}
+        ${finished.length ? `<p class="completion-note">Completed: ${finished.map((c) => escapeHtml(c.title)).join(", ")}</p>` : ""}
+      </section>`;
+  }
+
+  function earnedBadges() {
+    const badges = [];
+    const pyDone = progress.completedLessons.filter((k) => k.startsWith("python:")).length;
+    const dlDone = progress.completedLessons.filter((k) => k.startsWith("digital-logic:")).length;
+    if (progress.completedLessons.length >= 1) badges.push({ name: "First lesson", detail: "Completed your first lesson." });
+    if (pyDone + dlDone >= 1) badges.push({ name: "First exercise passed", detail: "Passed an interactive exercise." });
+    const py = courseById("python");
+    if (py) {
+      const units = courseUnits(py);
+      if (units.some((u) => u.lessons.length && u.lessons.every((l) => progress.completedLessons.includes(lessonKey(py, l))))) {
+        badges.push({ name: "First unit complete", detail: "Finished every lesson in a unit." });
+      }
+      if (projectLessons(py).some((l) => progress.completedLessons.includes(lessonKey(py, l)))) {
+        badges.push({ name: "First project", detail: "Completed a project." });
+      }
+      if (courseMeta(py).finished) badges.push({ name: "Python from the Ground Up", detail: "Finished the full Python course." });
+    }
+    const dl = courseById("digital-logic");
+    if (dl && courseMeta(dl).finished) badges.push({ name: "Digital Logic", detail: "Finished the Digital Logic path." });
+    return badges;
+  }
+
+
   function renderCatalog() {
     const filters = [
       { id: "all", label: "All" },
       { id: "cs", label: "CS" },
       { id: "ece", label: "Electronics & ECE" },
     ];
-    const visible = selectedFilter === "all"
-      ? courses
-      : courses.filter((course) => typeof course.track === "string" && course.track.toLowerCase() === selectedFilter);
+    const levels = ["all", "Beginner", "Intermediate", "Advanced"];
+    let visible = courses.filter((course) => {
+      const trackOk = selectedFilter === "all" || (typeof course.track === "string" && course.track.toLowerCase() === selectedFilter);
+      const levelOk = selectedLevel === "all" || (course.level || "").toLowerCase() === selectedLevel.toLowerCase();
+      const q = catalogQuery.trim().toLowerCase();
+      const haystack = `${course.id} ${course.title || ""} ${course.description || ""} ${course.level || ""} ${course.track || ""}`.toLowerCase();
+      const queryOk = !q || haystack.includes(q);
+      return trackOk && levelOk && queryOk;
+    });
+    if (catalogSort === "lessons") visible = [...visible].sort((a, b) => (b.lessons?.length || 0) - (a.lessons?.length || 0));
+    else if (catalogSort === "progress") visible = [...visible].sort((a, b) => (courseProgress(b) ?? -1) - (courseProgress(a) ?? -1));
+    else visible = [...visible].sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
     return `
       <section class="page-width page-section">
-        <div class="page-heading"><div><h1>The catalogue</h1><p>Five courses, numbered. Open one to see its lessons.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
-        <div class="filter-row" role="group" aria-label="Filter courses">
-          ${filters.map((filter) => `<button class="filter-chip ${selectedFilter === filter.id ? "active" : ""}" type="button" data-action="filter" data-filter="${filter.id}" aria-pressed="${selectedFilter === filter.id}">${filter.label}</button>`).join("")}
+        <div class="page-heading"><div><h1>The catalogue</h1><p>Browse practical courses across computer science and electronics.</p></div><a class="button button-secondary" href="#/dashboard">Your dashboard</a></div>
+        <div class="catalog-tools">
+          <label class="sr-only" for="catalog-search">Search courses</label>
+          <input id="catalog-search" class="catalog-search" type="search" placeholder="Search courses" value="${escapeHtml(catalogQuery)}" data-catalog-search>
+          <div class="filter-row" role="group" aria-label="Filter courses by subject" style="margin:0">
+            ${filters.map((filter) => `<button class="filter-chip ${selectedFilter === filter.id ? "active" : ""}" type="button" data-action="filter" data-filter="${filter.id}" aria-pressed="${selectedFilter === filter.id}">${filter.label}</button>`).join("")}
+          </div>
+          <label class="sr-only" for="catalog-level">Difficulty</label>
+          <select id="catalog-level" class="catalog-search" style="flex:0 1 170px" data-catalog-level>
+            ${levels.map((l) => `<option value="${l}" ${selectedLevel === l ? "selected" : ""}>${l === "all" ? "Any level" : l}</option>`).join("")}
+          </select>
+          <label class="sr-only" for="catalog-sort">Sort</label>
+          <select id="catalog-sort" class="catalog-search" style="flex:0 1 170px" data-catalog-sort>
+            <option value="title" ${catalogSort === "title" ? "selected" : ""}>Title A-Z</option>
+            <option value="lessons" ${catalogSort === "lessons" ? "selected" : ""}>Most lessons</option>
+            <option value="progress" ${catalogSort === "progress" ? "selected" : ""}>My progress</option>
+          </select>
         </div>
-        <p class="results-count">${visible.length} courses</p>
-        <div class="course-grid">${visible.map(courseCard).join("")}</div>
+        <p class="results-count">${visible.length} course${visible.length === 1 ? "" : "s"}</p>
+        ${visible.length ? `<div class="course-grid">${visible.map(courseCard).join("")}</div>` : `<p class="catalog-empty">No courses match your search. Try a different word or filter.</p>`}
       </section>`;
   }
 
@@ -1043,11 +1202,7 @@ name = <span class="syn-str">"explorer"</span>
             <button class="button button-primary button-small" type="button" data-action="submit-python" ${state.busy ? "disabled" : ""}>Submit answer</button>
           </span>
         </div>
-        <div class="editor-body">
-          <pre class="editor-gutter" aria-hidden="true">${gutter}</pre>
-          <textarea id="python-editor" class="python-editor" data-python-editor spellcheck="false" aria-label="Python editor" wrap="off">${escapeHtml(codeValue)}</textarea>
-        </div>
-      </div>
+        <div class="editor-body"><div class="cm-shell" data-python-editor-host></div></div>
       <div class="output-terminal" id="python-output" role="status" aria-live="polite">
         ${state.busy ? "Running…" : state.output !== undefined ? `<pre>${escapeHtml(state.output || "")}</pre>` : '<p class="output-placeholder">Press Run to see the output here.</p>'}
         ${state.error ? `<pre class="output-error">${escapeHtml(state.error)}</pre>` : ""}
@@ -1155,14 +1310,103 @@ name = <span class="syn-str">"explorer"</span>
     });
   }
 
+
+  function mountPythonEditor() {
+    const host = root.querySelector("[data-python-editor-host]");
+    if (!host) return;
+    const getCode = () => {
+      if (cmView) return cmView.state.doc.toString();
+      if (taskState && taskState.python && typeof taskState.python.code === "string") return taskState.python.code;
+      return "# Write your solution here\n";
+    };
+    if (cmView && cmHost === host) {
+      const current = cmView.state.doc.toString();
+      const wanted = getCode();
+      if (current !== wanted) cmView.dispatch({ changes: { from: 0, to: current.length, insert: wanted } });
+      return;
+    }
+    if (cmView) { try { cmView.destroy(); } catch { /* gone */ } cmView = null; cmHost = null; }
+    const state = EditorState.create({
+      doc: getCode(),
+      extensions: [
+        lineNumbers(),
+        highlightActiveLine(),
+        drawSelection(),
+        bracketMatching(),
+        indentOnInput(),
+        history(),
+        python(),
+        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged && taskState && taskState.python) taskState.python.code = update.state.doc.toString();
+        }),
+      ],
+    });
+    cmView = new EditorView({ state, parent: host });
+    cmHost = host;
+  }
+
+  function getPythonCode() {
+    if (cmView) return cmView.state.doc.toString();
+    const ta = root.querySelector("[data-python-editor]");
+    return ta ? ta.value : (taskState?.python?.code || "");
+  }
+
+  function applySplitRatio() {
+    const panes = root.querySelector(".python-panes");
+    if (!panes) return;
+    const ratio = progress.splitRatio || 0.45;
+    panes.style.gridTemplateColumns = "minmax(0, " + (ratio * 100) + "%) minmax(0, " + ((1 - ratio) * 100) + "%)";
+  }
+
+  function initSplitDivider() {
+    const panes = root.querySelector(".python-panes");
+    const divider = root.querySelector("[data-split-divider]");
+    if (!panes || !divider) return;
+    applySplitRatio();
+    const move = (clientX) => {
+      const rect = panes.getBoundingClientRect();
+      if (!rect.width) return;
+      let ratio = (clientX - rect.left) / rect.width;
+      ratio = Math.max(0.25, Math.min(0.75, ratio));
+      progress.splitRatio = ratio;
+      panes.style.gridTemplateColumns = "minmax(0, " + (ratio * 100) + "%) minmax(0, " + ((1 - ratio) * 100) + "%)";
+      divider.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+    };
+    divider.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      try { divider.setPointerCapture(event.pointerId); } catch { /* noop */ }
+      document.body.classList.add("split-dragging");
+      const onMove = (e) => move(e.clientX);
+      const onUp = () => {
+        document.body.classList.remove("split-dragging");
+        divider.removeEventListener("pointermove", onMove);
+        divider.removeEventListener("pointerup", onUp);
+        try { saveProgress(); } catch { /* storage unavailable */ }
+      };
+      divider.addEventListener("pointermove", onMove);
+      divider.addEventListener("pointerup", onUp);
+    });
+    divider.addEventListener("keydown", (event) => {
+      const step = event.shiftKey ? 0.05 : 0.02;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const nextR = Math.max(0.25, Math.min(0.75, (progress.splitRatio || 0.45) + (event.key === "ArrowRight" ? step : -step)));
+        progress.splitRatio = nextR;
+        applySplitRatio();
+        divider.setAttribute("aria-valuenow", String(Math.round(nextR * 100)));
+        try { saveProgress(); } catch { /* ignore */ }
+      }
+    });
+  }
+
   async function handlePythonAction(action) {
     const route = routeInfo();
     const course = courseById(route.pathId);
     const node = course?.lessons?.find((l) => l?.id === route.nodeId);
     if (!course || !node || !node.exercise) return;
     if (!taskState) initTaskState(node);
-    const editor = root.querySelector("[data-python-editor]");
-    const code = editor ? editor.value : (taskState.python?.code || "");
+    const code = getPythonCode();
     taskState.python.code = code;
 
     if (action === "reset-code") {
@@ -1188,8 +1432,7 @@ name = <span class="syn-str">"explorer"</span>
       taskState.python.feedback = null;
       taskState.python.code = code;
       render();
-      const freshEditor = root.querySelector("[data-python-editor]");
-      const freshCode = freshEditor ? freshEditor.value : code;
+      const freshCode = getPythonCode();
       const result = await runPython(freshCode, test, test ? "check" : "run");
       taskState.python.busy = false;
       taskState.python.output = result.stdout || "";
@@ -1310,6 +1553,7 @@ name = <span class="syn-str">"explorer"</span>
         studyDays: [...new Set([...progress.studyDays, today])],
         completedLessons: [...progress.completedLessons, key],
       };
+      syncBadges();
       saveProgress();
       return true;
     }
@@ -1665,6 +1909,13 @@ name = <span class="syn-str">"explorer"</span>
   }
 
 
+  function syncBadges() {
+    const earned = earnedBadges().map((b) => b.name);
+    const fresh = earned.filter((name) => !progress.badges.includes(name));
+    if (fresh.length) progress.badges = [...new Set([...progress.badges, ...fresh])];
+    return fresh;
+  }
+
   function saveProgress() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(progress));
@@ -1761,10 +2012,18 @@ name = <span class="syn-str">"explorer"</span>
     else if (route.page === "catalog") root.innerHTML = renderCatalog();
     else if (route.page === "path") root.innerHTML = renderCourseOverview(route.pathId);
     else if (route.page === "lesson") root.innerHTML = renderLesson(route.pathId, route.nodeId);
+    else if (route.page === "paths") root.innerHTML = renderPaths();
+    else if (route.page === "projects") root.innerHTML = renderProjects();
+    else if (route.page === "profile") root.innerHTML = renderProfile();
+    else if (route.page === "complete") root.innerHTML = renderCompletion(route.pathId);
     else if (route.page === "dashboard") root.innerHTML = renderDashboard();
     else if (route.page === "pricing") root.innerHTML = renderPricing();
     else if (route.page === "login" || route.page === "signup" || route.page === "forgot-password" || route.page === "reset-password") root.innerHTML = renderAuthPage(route.page);
     else root.innerHTML = renderNotFound();
+    if (route.page === "lesson") {
+      mountPythonEditor();
+      initSplitDivider();
+    }
   }
 
   async function handleAuthAction(action) {
@@ -1817,6 +2076,13 @@ name = <span class="syn-str">"explorer"</span>
       if (pre) {
         try { navigator.clipboard.writeText(pre.innerText); } catch { /* clipboard unavailable */ }
       }
+      return;
+    }
+
+    if (action === "reset-split") {
+      progress.splitRatio = 0.45;
+      applySplitRatio();
+      try { saveProgress(); } catch { /* ignore */ }
       return;
     }
 
@@ -1967,7 +2233,27 @@ name = <span class="syn-str">"explorer"</span>
     }
   });
 
+  root.addEventListener("input", (event) => {
+    const search = event.target.closest("[data-catalog-search]");
+    if (search) {
+      catalogQuery = search.value;
+      const cursor = search.selectionStart;
+      root.innerHTML = renderCatalog();
+      const next = root.querySelector("[data-catalog-search]");
+      if (next) { next.focus(); try { next.setSelectionRange(cursor, cursor); } catch { /* ignore */ } }
+    }
+    const pyEd = event.target.closest("[data-python-editor]");
+    if (pyEd && taskState) {
+      if (!taskState.python) taskState.python = {};
+      taskState.python.code = pyEd.value;
+    }
+  });
+
   root.addEventListener("change", (event) => {
+    const levelSel = event.target.closest("[data-catalog-level]");
+    if (levelSel) { selectedLevel = levelSel.value; root.innerHTML = renderCatalog(); return; }
+    const sortSel = event.target.closest("[data-catalog-sort]");
+    if (sortSel) { catalogSort = sortSel.value; root.innerHTML = renderCatalog(); return; }
     const radio = event.target.closest("[data-task-radio]");
     if (radio && taskState) {
       taskState.answers[Number(radio.dataset.taskRadio)] = Number(radio.value);
