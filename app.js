@@ -2002,9 +2002,13 @@ name = <span class="syn-str">"explorer"</span>
     }
     activeLessonId = route.page === "lesson" && route.nodeId === activeLessonId ? activeLessonId : "";
     document.querySelectorAll("[data-nav]").forEach((link) => {
-      const active = ((route.page === "home" || route.page === "catalog") && link.dataset.nav === "home")
-        || (route.page === "path" || route.page === "lesson") && link.dataset.nav === "paths"
-        || (route.page === "pricing" && link.dataset.nav === "pricing");
+      const key = link.dataset.nav;
+      const active = (key === "home" && route.page === "home")
+        || (key === "catalog" && route.page === "catalog")
+        || (key === "paths" && (route.page === "paths" || route.page === "path" || route.page === "lesson"))
+        || (key === "projects" && route.page === "projects")
+        || (key === "dashboard" && route.page === "dashboard")
+        || (key === "profile" && route.page === "profile");
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
